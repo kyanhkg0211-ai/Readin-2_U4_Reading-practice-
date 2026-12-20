@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Unit 04 - Reading Practice</title>
+<style>
+/* ===== Generic UI styles. All theme colours come from CSS variables set from CONTENT.theme. ===== */
+:root{
+  --fs:18px;
+  /* Reserved semantic colours (fixed across themes) */
+  --hl:#FDE68A; --hl-ink:#1A1A1A;
+  --ev-line:#0F766E; --ev-bg:#CCFBF1; --ev-ink:#0B2E2B;
+  --ok:#15803D; --ok-bg:#DCFCE7; --bad:#B91C1C; --bad-bg:#FEE2E2; --flag:#B45309; --flag-bg:#FEF3C7; --neutral:#6B7280; --neutral-bg:#F3F4F6;
+  --radius:14px; --shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+}
+html[data-mode="dark"]{ --ok:#4ADE80; --ok-bg:#12351F; --bad:#FCA5A5; --bad-bg:#3B1717; --flag:#FBBF24; --flag-bg:#3A2A0B; --neutral:#A3A9B8; --neutral-bg:#262D40; --shadow:0 1px 2px rgba(0,0,0,.4); }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:17px;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+a{color:var(--primary)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+svg{display:block}
+.ico{width:28px;height:28px;flex:none}
+/* ---- Buttons ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:44px;padding:.5em 1.1em;border-radius:10px;border:2px solid var(--primary);background:var(--surface);color:var(--primary);font-weight:650;font-size:16px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--surface-alt)}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:var(--border);color:var(--ink)}
+.btn.small{min-height:44px;padding:.3em .8em;font-size:16px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+/* ---- App shell ---- */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.75rem;padding:.5rem 1rem;background:var(--surface);border-bottom:1px solid var(--border-soft);min-height:60px}
+.topbar .brand{display:flex;align-items:center;gap:.5rem;font-weight:750;font-size:17px;min-width:0}
+.topbar .brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .spacer{flex:1}
+.idchip{display:flex;align-items:center;gap:.5rem;padding:.3rem .7rem;border-radius:999px;background:var(--surface-alt);border:1px solid var(--border-soft);font-size:15px;max-width:46vw}
+.idchip .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idchip .meta{color:var(--ink-muted);white-space:nowrap}
+.timerchip{font-variant-numeric:tabular-nums;font-weight:800;padding:.3rem .7rem;border-radius:10px;border:2px solid var(--primary);color:var(--primary);background:var(--surface);min-height:40px;display:inline-flex;align-items:center;gap:.35rem;font-size:17px;cursor:pointer}
+.timerchip.warn{border-color:var(--flag);color:var(--flag)}
+.iconbtn{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:700}
+.banner-warn{background:var(--flag-bg);color:var(--ink);border-bottom:2px solid var(--flag);padding:.55rem 1rem;font-weight:650}
+main{max-width:1180px;margin:0 auto;padding:1.25rem 1rem 3rem}
+h1{font-size:30px;line-height:1.25;margin:.2em 0 .4em}
+h2{font-size:22px;margin:1.2em 0 .5em}
+h3{font-size:20px;margin:.8em 0 .4em}
+.muted{color:var(--ink-muted)}
+.card{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius);padding:1.1rem 1.2rem;box-shadow:var(--shadow);position:relative}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem}
+.pill{display:inline-flex;align-items:center;gap:.3em;padding:.15em .65em;border-radius:999px;font-size:15px;font-weight:650;background:var(--surface-alt);border:1px solid var(--border-soft)}
+.pill.done{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.pill.prog{background:var(--flag-bg);color:var(--flag);border-color:transparent}
+.corner{position:absolute;top:10px;right:10px;width:34px;height:34px;opacity:.9;pointer-events:none}
+.divider{display:flex;align-items:center;gap:.6rem;margin:1.6rem 0 .8rem;color:var(--ink-muted)}
+.divider::before,.divider::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--accent-2) 0 10px,transparent 10px 18px)}
+.divider svg{width:22px;height:22px}
+/* ---- Hero / banner ---- */
+.hero{position:relative;overflow:hidden;border-radius:20px;background:var(--banner-gradient);border:1px solid var(--border-soft);padding:1.4rem 1.4rem 1.2rem;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem;align-items:center}
+.hero .pattern{position:absolute;inset:0;opacity:.08;pointer-events:none}
+.hero .art{max-height:220px}
+.hero .art svg{width:100%;height:auto;max-height:220px}
+.hero .txt{position:relative}
+.kicker{font-weight:700;color:var(--accent-1);text-transform:uppercase;letter-spacing:.06em;font-size:14px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.hero .art svg{max-height:150px}}
+/* ---- Forms ---- */
+.field{display:flex;flex-direction:column;gap:.3rem;margin-bottom:1rem}
+.field label{font-weight:700}
+.field input,.field textarea,select.sel{min-height:46px;border:2px solid var(--border);border-radius:10px;background:var(--surface);padding:.5rem .7rem;font-size:17px}
+.err{color:var(--bad);font-weight:650;font-size:15px}
+.notice{background:var(--surface-alt);border-left:5px solid var(--accent-1);padding:.7rem .9rem;border-radius:8px}
+/* ---- Vocabulary table ---- */
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;margin:.6rem 0 1rem}
+.toolbar .field{margin:0}
+table.vt{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius);overflow:hidden}
+.vt th{background:var(--surface-alt);text-align:left;padding:.7rem .8rem;font-size:16px;border-bottom:2px solid var(--border-soft)}
+.vt td{padding:.7rem .8rem;border-bottom:1px solid var(--border-soft);vertical-align:top;font-size:var(--fs)}
+.vt tr.detail td{background:var(--surface-alt);font-size:16px}
+.ipa{font-family:"Segoe UI","Noto Sans","DejaVu Sans","Lucida Sans Unicode","Arial Unicode MS",var(--font);white-space:nowrap}
+.hidecell{color:transparent!important;background:repeating-linear-gradient(45deg,var(--surface-alt) 0 6px,var(--surface) 6px 12px)}
+@media (max-width:700px){
+  table.vt,table.vt tbody,table.vt tr,table.vt td{display:block;width:100%}
+  table.vt thead{display:none}
+  table.vt{border:none;background:none}
+  table.vt tr.main{background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;margin-top:.8rem;padding:.4rem .2rem}
+  table.vt tr.detail{border:1px solid var(--border-soft);border-top:none;border-radius:0 0 12px 12px;margin-top:-6px}
+  .vt td{border:none;padding:.35rem .8rem}
+  .vt td[data-label]::before{content:attr(data-label);display:block;font-size:13px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.04em}
+}
+/* ---- Games ---- */
+.gcard{display:flex;flex-direction:column;gap:.6rem}
+.gcard .head{display:flex;gap:.6rem;align-items:center}
+.gcard .head svg{width:44px;height:44px}
+.gamebox{max-width:820px;margin:0 auto}
+.progress{height:10px;background:var(--surface-alt);border-radius:999px;overflow:hidden;border:1px solid var(--border-soft)}
+.progress>i{display:block;height:100%;background:var(--primary)}
+.optlist{display:grid;gap:.6rem;margin:1rem 0}
+.opt{display:flex;align-items:flex-start;gap:.7rem;text-align:left;width:100%;min-height:48px;padding:.7rem .9rem;border:2px solid var(--border);border-radius:12px;background:var(--surface);cursor:pointer;font-size:var(--fs)}
+.opt:hover:not(:disabled){background:var(--surface-alt)}
+.opt .lt{font-weight:800;min-width:1.6em}
+.opt.sel{border-color:var(--primary);background:var(--surface-alt)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{cursor:default}
+.feedback{border-radius:12px;padding:.8rem 1rem;margin:.8rem 0;border:2px solid}
+.feedback.ok{border-color:var(--ok);background:var(--ok-bg)}
+.feedback.bad{border-color:var(--bad);background:var(--bad-bg)}
+.feedback.info{border-color:var(--border);background:var(--surface-alt)}
+.feedback .verdict{font-weight:800;font-size:18px}
+.entry{display:grid;grid-template-columns:auto 1fr;gap:.15rem .8rem;margin-top:.4rem}
+.entry dt{font-weight:700;color:var(--ink-muted)}
+.entry dd{margin:0}
+.match-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1rem}
+.mcard{width:100%;min-height:52px;text-align:left;padding:.6rem .8rem;border:2px solid var(--border);border-radius:12px;background:var(--surface);cursor:pointer;margin-bottom:.6rem;font-size:17px}
+.mcard.sel{border-color:var(--primary);box-shadow:0 0 0 3px var(--surface-alt) inset;font-weight:700}
+.mcard.sel::before{content:"▶ ";color:var(--primary)}
+.mcard.done{border-color:var(--ok);background:var(--ok-bg);cursor:default}
+.mcard.done::before{content:"✓ ";color:var(--ok);font-weight:800}
+.mcard.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.mcard.wrong::before{content:"✗ ";color:var(--bad);font-weight:800}
+.mcard .tag{font-size:14px;color:var(--ink-muted);display:block}
+@media (max-width:640px){.match-cols{grid-template-columns:1fr}}
+.sentence{font-size:calc(var(--fs) + 2px);line-height:1.7;padding:1rem;background:var(--surface-alt);border-radius:12px}
+.blankline{display:inline-block;min-width:6ch;border-bottom:3px solid var(--primary);margin:0 .2em}
+.wordbank{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.hm-slots{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;margin:1rem 0;font-size:26px;font-weight:800;font-family:ui-monospace,Consolas,monospace}
+.hm-slots span{width:1.4em;text-align:center;border-bottom:3px solid var(--ink)}
+.hm-slots span.fixed{border-bottom-color:transparent}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:.35rem;max-width:640px;margin:0 auto}
+.keys button{min-height:46px;border-radius:10px;border:2px solid var(--border);background:var(--surface);font-weight:800;font-size:17px;cursor:pointer}
+.keys button.hit{background:var(--ok-bg);border-color:var(--ok)}
+.keys button.miss{background:var(--bad-bg);border-color:var(--bad);text-decoration:line-through}
+.keys button:disabled{cursor:default}
+.hm-visual{max-width:300px;margin:0 auto}
+/* ---- Results ---- */
+.score-big{font-size:56px;font-weight:850;line-height:1;color:var(--primary)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.stat{background:var(--surface-alt);border-radius:12px;padding:.6rem .8rem}
+.stat b{display:block;font-size:20px}
+.statusgrid{display:flex;flex-wrap:wrap;gap:.4rem}
+.sq{min-width:54px;min-height:44px;padding:.2rem .4rem;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:750;border:2px solid;font-size:15px}
+.sq.c{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.sq.w{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.sq.u{border-color:var(--neutral);background:var(--neutral-bg);color:var(--neutral)}
+.sq.x{border-color:var(--border);color:var(--ink-muted)}
+.idpanel{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;background:var(--surface-alt);padding:.8rem 1rem;border-radius:12px}
+.idpanel dt{font-weight:700}
+.idpanel dd{margin:0}
+/* ---- Test layout ---- */
+body.testing main{max-width:none;padding:0}
+.testwrap{display:flex;flex-direction:column;flex:1;min-height:0}
+body.testing #root{display:flex;flex-direction:column;height:100vh;height:100dvh}
+body.testing main{flex:1;min-height:0;display:flex;flex-direction:column}
+body.testing .topbar{position:relative}
+#ev-start::before{content:"EVIDENCE";display:inline-block;background:var(--ev-line);color:#fff;font-size:11px;font-weight:800;letter-spacing:.05em;border-radius:3px;padding:0 .3em;margin-right:.3em;vertical-align:middle;line-height:1.5}
+.tbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.4rem 1rem;border-bottom:1px solid var(--border-soft);background:var(--surface);border-top:4px solid var(--accent-1)}
+.tbar .ttl{display:flex;align-items:center;gap:.5rem;font-weight:750;min-width:0;flex:1}
+.tbar .ttl svg{width:30px;height:30px}
+.tabs{display:none;gap:.4rem;padding:.4rem 1rem;background:var(--surface);border-bottom:1px solid var(--border-soft)}
+.tabs button{flex:1;min-height:44px;border-radius:10px;border:2px solid var(--border);background:var(--surface);font-weight:750;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.split{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0}
+.pane{overflow-y:auto;min-height:0;padding:1rem 1.3rem 2rem}
+.pane.left{border-right:1px solid var(--border-soft);background:var(--surface)}
+.pane.right{background:var(--bg)}
+.tfoot{display:flex;align-items:center;gap:.6rem;padding:.45rem 1rem;border-top:1px solid var(--border-soft);background:var(--surface)}
+.nav{display:flex;gap:.3rem;overflow-x:auto;flex:1;padding:.15rem}
+.chip{min-width:44px;min-height:44px;border-radius:9px;border:2px solid var(--border);background:var(--surface);font-weight:750;cursor:pointer;position:relative;font-size:15px;flex:none}
+.chip.ans{background:var(--surface-alt);border-color:var(--primary)}
+.chip.ans::after{content:"✓";position:absolute;top:-2px;right:2px;font-size:11px;color:var(--primary)}
+.chip.flg{border-color:var(--flag);border-style:dashed}
+.chip.flg::before{content:"⚑";position:absolute;bottom:-1px;right:2px;font-size:11px;color:var(--flag)}
+.chip.cur{outline:3px solid var(--accent-1);outline-offset:1px}
+.chip.c{border-color:var(--ok);background:var(--ok-bg)}
+.chip.w{border-color:var(--bad);background:var(--bad-bg)}
+.chip.u{border-color:var(--neutral);background:var(--neutral-bg)}
+@media (max-width:899px){
+  .tabs{display:flex}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .split .pane{display:none}
+  .split .pane.show{display:block}
+  .pane.left{border-right:none}
+}
+.passage{font-size:var(--fs);line-height:1.75}
+.passage h2{margin-top:.2em;font-size:calc(var(--fs) + 4px)}
+.passage .para{display:flex;gap:.75rem;margin:0 0 1rem}
+.passage .plabel{font-weight:850;min-width:1.2em;color:var(--accent-1)}
+.ptext{flex:1}
+.credit{font-size:15px;color:var(--ink-muted);font-style:italic}
+mark.hl,span.hl{background:var(--hl);color:var(--hl-ink);border-radius:2px}
+span.note{border-bottom:2px dotted var(--accent-1);cursor:pointer}
+span.ev{background:var(--ev-bg);color:var(--ev-ink);outline:2px solid var(--ev-line);border-radius:2px}
+span.ev.hl{background:linear-gradient(var(--ev-bg),var(--ev-bg)) ;box-shadow:inset 0 -4px 0 var(--hl)}
+.evlabel{display:inline-block;background:var(--ev-line);color:#fff;font-size:12px;font-weight:800;border-radius:4px;padding:0 .35em;margin-right:.3em;vertical-align:middle}
+.annobar{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 1rem;position:sticky;top:-1rem;background:var(--surface);padding:.5rem 0;z-index:2;border-bottom:1px solid var(--border-soft)}
+.qgroup{margin-bottom:1.6rem}
+.qgroup .ghead{font-weight:800;font-size:19px;margin:.2rem 0}
+.qgroup .ginst{font-weight:700;font-size:calc(var(--fs) - 1px);margin:.2rem 0 .6rem}
+.qitem{background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;padding:.8rem 1rem;margin-bottom:.7rem;font-size:var(--fs);scroll-margin-top:12px}
+.qitem.flagged{border-left:6px solid var(--flag)}
+.qnum{font-weight:850;color:var(--primary);margin-right:.35em}
+.qtools{display:flex;gap:.4rem;margin-top:.5rem;flex-wrap:wrap}
+.qtools button{min-height:44px;font-size:15px;padding:.2rem .7rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer}
+.qtools button[aria-pressed="true"]{border-color:var(--flag);color:var(--flag);font-weight:750}
+.ansinput{min-height:44px;border:2px solid var(--border);border-radius:8px;padding:.2rem .5rem;min-width:9em;max-width:100%;background:var(--surface);font-size:var(--fs)}
+.radios{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.4rem}
+.radios label,.checks label{display:flex;align-items:flex-start;gap:.5rem;min-height:44px;padding:.45rem .75rem;border:2px solid var(--border);border-radius:10px;cursor:pointer;background:var(--surface)}
+.radios input,.checks input{width:20px;height:20px;margin-top:.2em;accent-color:var(--primary);flex:none}
+.radios label:has(input:checked),.checks label:has(input:checked){border-color:var(--primary);background:var(--surface-alt);font-weight:650}
+.checks{display:grid;gap:.45rem}
+.hbox{border:2px solid var(--border);border-radius:12px;padding:.7rem 1rem;background:var(--surface);margin:.4rem 0 1rem;font-size:calc(var(--fs) - 1px)}
+.hbox b{display:inline-block;min-width:2.4em}
+.summary{line-height:2.2;background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;padding:1rem}
+.limitbox{font-size:calc(var(--fs) - 2px);border-left:4px solid var(--accent-2);padding-left:.6rem;margin:.3rem 0 .6rem}
+/* ---- Explanation ---- */
+.xcard{background:var(--surface);border:1px solid var(--border-soft);border-radius:14px;padding:1rem 1.1rem;font-size:var(--fs)}
+.xcard h3{margin-top:0}
+.xrow{margin:.55rem 0}
+.xrow .lbl{display:block;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-muted)}
+.status{display:inline-flex;align-items:center;gap:.35rem;font-weight:800;padding:.15rem .6rem;border-radius:8px}
+.status.c{background:var(--ok-bg);color:var(--ok)}
+.status.w{background:var(--bad-bg);color:var(--bad)}
+.status.u{background:var(--neutral-bg);color:var(--neutral)}
+blockquote.evq{margin:.3rem 0;padding:.5rem .8rem;border-left:5px solid var(--ev-line);background:var(--ev-bg);color:var(--ev-ink);border-radius:6px}
+.filters{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.filters button[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
+/* ---- Dialogs ---- */
+.overlay{position:fixed;inset:0;background:rgba(10,15,30,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem}
+.dialog{background:var(--surface);color:var(--ink);border-radius:16px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:1.2rem 1.3rem;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.dialog h2{margin-top:0}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:10px;z-index:120;font-weight:650;max-width:90vw}
+.notes-list li{margin-bottom:.7rem;padding-bottom:.6rem;border-bottom:1px solid var(--border-soft)}
+.empty{text-align:center;padding:1.2rem;color:var(--ink-muted)}
+.empty svg{width:64px;height:64px;margin:0 auto .4rem}
+.badge{display:inline-flex;align-items:center;gap:.4rem}
+.badge svg{width:40px;height:40px}
+@media (prefers-reduced-motion:no-preference){ .fadein{animation:fi .25s ease-out} @keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1}} }
+@media print{
+  .topbar,.tfoot,.no-print,.hero .pattern,.overlay,.toast{display:none!important}
+  body{background:#fff;color:#000}
+  .card{box-shadow:none;border:1px solid #999}
+  main{max-width:none}
+}
+@media (max-width:640px){
+  .topbar{flex-wrap:wrap;gap:.4rem;padding:.4rem .6rem}
+  .topbar .brand span{display:none}
+  .topbar .spacer{display:none}
+  .idchip{order:10;flex:1 1 100%;max-width:100%;justify-content:space-between}
+  .tbar{padding:.35rem .6rem}
+  .tbar .ttl span{font-size:15px}
+  .tfoot{padding:.4rem .5rem;gap:.4rem}
+  .tfoot .btn{padding:.4em .8em}
+  main{padding:1rem .75rem 3rem}
+  .hero{padding:1rem}
+  h1{font-size:26px}
+}
+.nav{min-width:0}
+.testwrap,body.testing main{min-width:0;width:100%}
+body.testing .topbar .js-timer{display:none}
+
+</style>
+</head>
+<body>
+<noscript><p style="padding:1rem;font-weight:700">This practice app needs JavaScript. Please enable JavaScript or open the file in a modern browser.</p></noscript>
+<div id="root"></div>
+<script>
+/* =====================================================================
+   CONTENT CONFIGURATION — Unit 04: Travel and Transport (B2)
+   Replace this object to build a new unit. Generic UI code below reads
+   only from CONTENT; no unit-specific values are hard-coded elsewhere.
+   ===================================================================== */
+const CONTENT = {
+  unitId: "U04",
+  version: "1.0.0",
+  title: "Unit 04 - Reading Practice",
+  topic: "Travel and Transport",
+  level: "B2",
+  sourceNote: "Original teacher-authored IELTS-style practice texts. Larchford and the airport trial are fictional teaching scenarios. Classroom practice; not an official IELTS examination.",
+  retakePolicy: { allowAssessmentRetakes: false },
+  pronunciation: { locale: "en-GB", label: "British English (IPA)" },
+
+  /* ---------------- THEME PROFILE (Section 10A) ---------------- */
+  theme: {
+    themeId: "travel-transit-boardingpass",
+    concept: "Travel and transport: river ferry, airport wayfinding signs, route lines, tickets, map pins and a small electric bus; practical, calm and journey-planning in mood.",
+    mood: "practical, calm, curious",
+    provenance: "auto-derived",
+    tokens: {
+      light: {
+        "--bg": "#F4F1EA", "--surface": "#FFFFFF", "--surface-alt": "#ECEFF7",
+        "--ink": "#1B2338", "--ink-muted": "#4A5470", "--border": "#8A93AD",
+        "--border-soft": "#D5D9E5",
+        "--primary": "#2B4C9B", "--on-primary": "#FFFFFF",
+        "--accent-1": "#7A3E8F", "--accent-2": "#8FA9D9",
+        "--motif": "#2B4C9B", "--focus-ring": "#7A3E8F",
+        "--banner-gradient": "linear-gradient(120deg,#E3E9F8 0%,#F1E8F4 55%,#F7F1E6 100%)"
+      },
+      dark: {
+        "--bg": "#121829", "--surface": "#1A2238", "--surface-alt": "#222C47",
+        "--ink": "#E8ECF6", "--ink-muted": "#AEB7CF", "--border": "#6B7699",
+        "--border-soft": "#323D5C",
+        "--primary": "#9DB8F5", "--on-primary": "#0E1528",
+        "--accent-1": "#D2A6E2", "--accent-2": "#5F7DBF",
+        "--motif": "#9DB8F5", "--focus-ring": "#D2A6E2",
+        "--banner-gradient": "linear-gradient(120deg,#1C2645 0%,#2A2140 55%,#1E2236 100%)"
+      }
+    },
+    /* Motif symbol library (viewBox 0 0 48 48). Colours come from tokens. */
+    motifs: [
+      { id: "m-ferry", description: "small passenger ferry on waves",
+        svgSymbol: '<path d="M8 30h32l-5 7H13z" style="fill:var(--primary)"/><rect x="15" y="21" width="16" height="9" rx="2" style="fill:var(--accent-2)"/><rect x="18" y="23.5" width="3" height="3" style="fill:var(--surface)"/><rect x="23" y="23.5" width="3" height="3" style="fill:var(--surface)"/><path d="M24 21v-6" style="stroke:var(--accent-1);stroke-width:2.5;stroke-linecap:round"/><path d="M4 41c4-3 8 3 12 0s8 3 12 0 8 3 12 0 4 2 4 2" style="fill:none;stroke:var(--accent-2);stroke-width:2.5;stroke-linecap:round"/>' },
+      { id: "m-plane", description: "airliner in flight",
+        svgSymbol: '<path d="M6 27l13-2 8-15c1-2 4-2 4 0l-3 14 12-2c2 0 3 2 1 3l-13 4 3 9c0 1-1 2-2 1l-6-7-15 1c-2 0-3-3-2-6z" style="fill:var(--primary)"/><circle cx="29" cy="25" r="1.6" style="fill:var(--surface)"/>' },
+      { id: "m-sign", description: "wayfinding signpost with two arrows",
+        svgSymbol: '<rect x="22" y="8" width="4" height="34" rx="1.5" style="fill:var(--ink-muted)"/><path d="M10 12h22l5 4-5 4H10z" style="fill:var(--primary)"/><path d="M38 23H16l-5 4 5 4h22z" style="fill:var(--accent-1)"/><rect x="16" y="40" width="16" height="3" rx="1.5" style="fill:var(--ink-muted)"/>' },
+      { id: "m-ticket", description: "travel ticket with perforation",
+        svgSymbol: '<path d="M6 15h36v6a3 3 0 0 0 0 6v6H6v-6a3 3 0 0 0 0-6z" style="fill:var(--accent-2)"/><path d="M30 16v16" style="stroke:var(--surface);stroke-width:2;stroke-dasharray:2 2"/><rect x="11" y="20" width="14" height="2.6" rx="1.3" style="fill:var(--primary)"/><rect x="11" y="25" width="9" height="2.6" rx="1.3" style="fill:var(--primary)"/>' },
+      { id: "m-pin", description: "map pin",
+        svgSymbol: '<path d="M24 44s-12-13-12-22a12 12 0 0 1 24 0c0 9-12 22-12 22z" style="fill:var(--accent-1)"/><circle cx="24" cy="21" r="4.5" style="fill:var(--surface)"/>' },
+      { id: "m-bus", description: "small electric bus",
+        svgSymbol: '<rect x="7" y="11" width="34" height="24" rx="5" style="fill:var(--primary)"/><rect x="11" y="15" width="11" height="8" rx="1.5" style="fill:var(--surface)"/><rect x="26" y="15" width="11" height="8" rx="1.5" style="fill:var(--surface)"/><circle cx="15" cy="37" r="4" style="fill:var(--ink)"/><circle cx="33" cy="37" r="4" style="fill:var(--ink)"/><path d="M24 4l-3 5h3l-2 4" style="fill:none;stroke:var(--accent-1);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/>' },
+      { id: "m-compass", description: "compass",
+        svgSymbol: '<circle cx="24" cy="24" r="17" style="fill:var(--surface);stroke:var(--primary);stroke-width:3"/><path d="M24 11l4 13-4 13-4-13z" style="fill:var(--accent-1)"/><path d="M24 24l-4 0 4 13z" style="fill:var(--accent-2)"/><circle cx="24" cy="24" r="2" style="fill:var(--ink)"/>' },
+      { id: "m-suitcase", description: "travel suitcase",
+        svgSymbol: '<rect x="18" y="8" width="12" height="6" rx="2" style="fill:none;stroke:var(--ink-muted);stroke-width:2.5"/><rect x="8" y="14" width="32" height="24" rx="4" style="fill:var(--accent-1)"/><path d="M16 14v24M32 14v24" style="stroke:var(--surface);stroke-width:2.5"/><circle cx="14" cy="41" r="2.4" style="fill:var(--ink-muted)"/><circle cx="34" cy="41" r="2.4" style="fill:var(--ink-muted)"/>' }
+    ],
+    /* Composed dashboard hero scene (viewBox 0 0 480 200) */
+    heroScene: '<svg viewBox="0 0 480 200" role="presentation" aria-hidden="true" focusable="false"><rect x="0" y="138" width="480" height="62" rx="0" style="fill:var(--accent-2);opacity:.35"/><path d="M0 150c30-8 50 8 80 0s50 8 80 0 50 8 80 0 50 8 80 0 50 8 80 0 50 8 80 0" style="fill:none;stroke:var(--accent-2);stroke-width:3"/><path d="M40 120 C120 60, 200 150, 280 90 S420 70, 450 40" style="fill:none;stroke:var(--accent-1);stroke-width:4;stroke-dasharray:10 8;stroke-linecap:round"/><use href="#m-ferry" x="70" y="104" width="72" height="72"/><use href="#m-pin" x="258" y="56" width="44" height="44"/><use href="#m-plane" x="380" y="10" width="64" height="64"/><use href="#m-sign" x="180" y="70" width="70" height="70"/><use href="#m-bus" x="300" y="104" width="62" height="62"/><use href="#m-suitcase" x="400" y="110" width="46" height="46"/></svg>',
+    patternMotifIds: ["m-pin", "m-ticket", "m-compass", "m-plane"],
+    titleIllustration: "m-sign",
+    gameSkin: {
+      icons: { vocab: "m-ticket", reading: "m-sign", quiz: "m-compass", matching: "m-ticket", sentence: "m-pin", hangman: "m-bus" },
+      badge: "m-pin",
+      hangmanName: "Bus battery",
+      /* Six-stage nonviolent progress visual: an electric bus battery with 6 bars. */
+      hangmanStage: function (left) {
+        let bars = "";
+        for (let i = 0; i < 6; i++) {
+          const filled = i < left;
+          bars += '<rect x="' + (112 + i * 17) + '" y="34" width="13" height="26" rx="2" style="fill:' + (filled ? 'var(--primary)' : 'transparent') + ';stroke:var(--primary);stroke-width:2"/>';
+        }
+        return '<svg viewBox="0 0 240 110" aria-hidden="true" focusable="false"><use href="#m-bus" x="8" y="18" width="84" height="84"/><rect x="106" y="28" width="108" height="38" rx="6" style="fill:var(--surface);stroke:var(--ink-muted);stroke-width:2.5"/><rect x="214" y="39" width="8" height="16" rx="2" style="fill:var(--ink-muted)"/>' + bars + '</svg>';
+      }
+    },
+    passageOverrides: {
+      p1: { titleIllustration: "m-ferry", light: { "--accent-1": "#2E5F95" }, dark: { "--accent-1": "#8DB7E8" } },
+      p2: { titleIllustration: "m-plane", light: { "--accent-1": "#7A3E8F" }, dark: { "--accent-1": "#D2A6E2" } },
+      p3: { titleIllustration: "m-suitcase", light: { "--accent-1": "#7A4E24" }, dark: { "--accent-1": "#E0B98A" } }
+    }
+  },
+
+  /* ---------------- VOCABULARY BANK ----------------
+     Source supplied no word bank: 10 entries selected from the passages
+     (provenance "selected from passage"). Reading answer words were avoided. */
+  vocabulary: [
+    { id: "v01", word: "detour", pos: "noun", posLabel: "n.", def: "a longer route that you take to avoid something or because the direct way is not available", vi: "đường vòng", ipa: "/ˈdiːtʊə/", example: "Roadworks on the main street forced the delivery van to take a long detour.", source: "Passage 1, Paragraph A", provenance: "selected from passage", listen: true },
+    { id: "v02", word: "considerably", pos: "adverb", posLabel: "adv.", def: "by a large amount; much", vi: "đáng kể", ipa: "/kənˈsɪdərəbli/", example: "Ticket prices rise considerably during the holiday season.", source: "Passage 1, Paragraph C", provenance: "selected from passage", listen: true },
+    { id: "v03", word: "postpone", pos: "verb", posLabel: "v.", def: "to arrange for an event or action to happen at a later time", vi: "hoãn lại", ipa: "/pəˈspəʊn/", example: "The school postponed sports day because of heavy rain.", source: "Passage 1, Paragraph E (\"postponed\")", provenance: "selected from passage", listen: true },
+    { id: "v04", word: "evaluate", pos: "verb", posLabel: "v.", def: "to judge the value, quality or success of something", vi: "đánh giá", ipa: "/ɪˈvæljueɪt/", example: "Teachers evaluate each project using the same set of criteria.", source: "Passage 1, Paragraph E", provenance: "selected from passage", listen: true },
+    { id: "v05", word: "distinctive", pos: "adjective", posLabel: "adj.", def: "easy to recognise because it is different from other things", vi: "đặc trưng, dễ nhận biết", ipa: "/dɪˈstɪŋktɪv/", example: "The new trains have a distinctive orange stripe, so passengers recognise them easily.", source: "Passage 2, Paragraph C", provenance: "selected from passage", listen: true },
+    { id: "v06", word: "implement", pos: "verb", posLabel: "v.", def: "to put a plan, idea or decision into action", vi: "triển khai, thực hiện", ipa: "/ˈɪmplɪment/", example: "The city plans to implement a new parking policy next spring.", source: "Passage 2, Paragraph C (\"implemented\")", provenance: "selected from passage", listen: false, listenNote: "Playback is turned off for this word: the noun and the verb are pronounced differently, and a speech voice may say the wrong one. Use the IPA." },
+    { id: "v07", word: "emerge", pos: "verb", posLabel: "v.", def: "to appear or become known, especially a problem or a fact", vi: "nảy sinh, xuất hiện", ipa: "/ɪˈmɜːdʒ/", example: "A problem with the booking system emerged only after the first week.", source: "Passage 2, Paragraph D (\"emerged\")", provenance: "selected from passage", listen: true },
+    { id: "v08", word: "viable", pos: "adjective", posLabel: "adj.", def: "able to work or continue successfully, especially in terms of money", vi: "khả thi, có thể duy trì được", ipa: "/ˈvaɪəbl/", example: "Without more customers, the small café is no longer financially viable.", source: "Passage 3, Paragraph F", provenance: "selected from passage", listen: true },
+    { id: "v09", word: "disruptive", pos: "adjective", posLabel: "adj.", def: "causing problems that stop something from continuing in the normal way", vi: "gây xáo trộn, gây phiền nhiễu", ipa: "/dɪsˈrʌptɪv/", example: "Building work near the station was disruptive for nearby residents.", source: "Passage 3, Paragraph E", provenance: "selected from passage", listen: true },
+    { id: "v10", word: "acknowledge", pos: "verb", posLabel: "v.", def: "to accept or admit that something is true", vi: "thừa nhận, công nhận", ipa: "/əkˈnɒlɪdʒ/", example: "The manager acknowledged that the timetable had been confusing.", source: "Passage 3, Paragraph E (\"acknowledges\")", provenance: "selected from passage", listen: true }
+  ],
+
+  /* ---------------- GAME CONFIGURATION ---------------- */
+  games: {
+    quiz: { roundSize: 10, eligible: "all", modes: ["def2word", "word2def", "word2vi", "vi2word"] },
+    matching: { roundSize: 6, eligible: "all", allowVietnameseMode: true },
+    sentence: {
+      roundSize: 10,
+      instruction: "Type the word from this unit's vocabulary list that completes the sentence. Use the correct form.",
+      items: {
+        v01: [ { s: "The bridge was closed for repairs, so drivers had to make a fifteen-minute ___ through the hills.", accept: ["detour"], clue: "After \"a fifteen-minute\" we need a singular noun for a longer, indirect route." },
+               { s: "Because of the flood, our bus took a long ___ around the town centre instead of going straight through it.", accept: ["detour"], clue: "\"a long ___ around ... instead of going straight\" describes an indirect route: singular noun." } ],
+        v02: [ { s: "Journey times fell ___ after the new tram line opened, from forty minutes to fifteen.", accept: ["considerably"], clue: "An adverb modifies the verb \"fell\"; forty to fifteen minutes is a large change." },
+               { s: "Rents in the city centre are ___ higher than in the suburbs.", accept: ["considerably"], clue: "An adverb before the comparative \"higher\" shows a large difference." } ],
+        v03: [ { s: "The airline had to ___ the flight until the next morning because of thick fog.", accept: ["postpone"], clue: "\"had to\" + base verb; \"until the next morning\" means moving it to a later time." },
+               { s: "Last year, the organisers ___ the boat race because the river was too high.", accept: ["postponed"], clue: "\"Last year\" needs the past simple: postponed." } ],
+        v04: [ { s: "Before buying more buses, the company will ___ how many people use the current service.", accept: ["evaluate"], clue: "\"will\" + base verb; the company judges the success of the service." },
+               { s: "The research team ___ the new signs by watching how passengers moved through the station.", accept: ["evaluated"], clue: "A finished past action: past simple \"evaluated\"." } ],
+        v05: [ { s: "Each line on the metro map has a ___ colour, so it is easy to tell the lines apart.", accept: ["distinctive"], clue: "An adjective before \"colour\"; \"easy to tell apart\" means easy to recognise." },
+               { s: "The hotel's ___ red roof makes it easy to find from the beach.", accept: ["distinctive"], clue: "An adjective describing a feature that makes something easy to recognise." } ],
+        v06: [ { s: "The council approved the new cycling plan and will ___ it next year.", accept: ["implement"], clue: "\"will\" + base verb; to put an approved plan into action." },
+               { s: "The ideas looked good on paper, but none of them were ___ because there was not enough money.", accept: ["implemented"], clue: "Passive \"were\" + past participle: implemented." } ],
+        v07: [ { s: "After the first week of the trial, a serious problem with the ticket machines ___.", accept: ["emerged"], clue: "Past simple intransitive verb at the end of the sentence: emerged." },
+               { s: "New facts may ___ once researchers study the full set of data.", accept: ["emerge"], clue: "\"may\" + base verb; facts become known." } ],
+        v08: [ { s: "The bus route was cancelled because it was no longer financially ___.", accept: ["viable"], clue: "\"financially\" + adjective: able to continue successfully in terms of money." },
+               { s: "Is a car-free city centre a ___ option for a small town with very few buses?", accept: ["viable"], clue: "An adjective before \"option\" meaning one that can work in practice." } ],
+        v09: [ { s: "Loud building work at night is extremely ___ for people who live nearby.", accept: ["disruptive"], clue: "\"extremely\" + adjective; noise at night stops normal life." },
+               { s: "The strike was ___ for thousands of commuters who could not get to work.", accept: ["disruptive"], clue: "An adjective after \"was\"; commuters' normal routine was stopped." } ],
+        v10: [ { s: "The minister ___ that the new timetable had caused confusion.", accept: ["acknowledged"], clue: "Past simple reporting verb + that-clause: acknowledged (admitted)." },
+               { s: "Good planners ___ that residents may have different needs.", accept: ["acknowledge"], clue: "Present simple with plural subject \"planners\": acknowledge (accept as true)." } ]
+      }
+    },
+    hangman: { roundSize: 5, maxWrong: 6, eligible: ["v01","v02","v03","v04","v05","v06","v07","v08","v09","v10"] }
+  },
+
+  /* ---------------- VOCABULARY CHECK (generated: 10 context MCQs) ---------------- */
+  vocabCheck: {
+    id: "vcheck",
+    title: "Vocabulary Check",
+    provenance: "generated (source contained no vocabulary exercise)",
+    instructions: "Choose the correct word, A, B, C or D, to complete each sentence.",
+    questions: [
+      { id: "vc1", n: 1, vocabId: "v01", prompt: "Because the main road was flooded, the taxi driver took a ______ through the countryside, which added twenty minutes to the journey.", options: ["shortcut", "detour", "terminal", "destination"], answer: 1, context: "\"added twenty minutes\" shows the route was longer and indirect.", why: { 0: "A shortcut makes a journey shorter, but this route added twenty minutes.", 2: "A terminal is a building where journeys start or end; you cannot \"take a terminal through the countryside\".", 3: "A destination is the place you travel to, not the route you take." } },
+      { id: "vc2", n: 2, vocabId: "v02", prompt: "The price of petrol has risen ______ this year, so many drivers now take the train instead.", options: ["considerably", "rarely", "briefly", "accidentally"], answer: 0, context: "Many drivers changed their habits, so the rise was large.", why: { 1: "\"Rarely\" describes how often something happens, not the size of a price rise.", 2: "\"Briefly\" means for a short time, which does not explain why drivers changed to the train.", 3: "Prices do not rise \"accidentally\"; this does not describe the amount of change." } },
+      { id: "vc3", n: 3, vocabId: "v03", prompt: "The concert was ______ until next month because the main singer was ill.", options: ["abandoned", "postponed", "promoted", "attended"], answer: 1, context: "\"until next month\" means the event was moved to a later time.", why: { 0: "\"Abandoned\" means stopped completely; it does not combine with \"until next month\".", 2: "\"Promoted\" means advertised, which does not fit with the singer being ill.", 3: "\"Attended\" means people went to it; it does not fit \"until next month\"." } },
+      { id: "vc4", n: 4, vocabId: "v04", prompt: "After the trial, experts will ______ whether the new bus lane has reduced traffic.", options: ["evaluate", "ignore", "prevent", "decorate"], answer: 0, context: "Experts judge the success of the trial: \"whether ... has reduced traffic\".", why: { 1: "Experts would not study a trial in order to ignore its results.", 2: "\"Prevent whether\" is not grammatical and makes no sense here.", 3: "\"Decorate\" means make something look attractive; it cannot take a whether-clause." } },
+      { id: "vc5", n: 5, vocabId: "v05", prompt: "The station has a ______ glass roof that visitors recognise immediately.", options: ["distinctive", "temporary", "invisible", "ordinary"], answer: 0, context: "\"recognise immediately\" means the roof is easy to identify.", why: { 1: "\"Temporary\" means lasting a short time; it does not explain why people recognise it.", 2: "An invisible roof cannot be recognised.", 3: "An ordinary roof would not be recognised immediately; it is the opposite meaning." } },
+      { id: "vc6", n: 6, vocabId: "v06", prompt: "The airport plans to ______ the new security system in all terminals by June.", options: ["implement", "describe", "imagine", "forget"], answer: 0, context: "A plan with a deadline (\"by June\") is about putting a system into action.", why: { 1: "Describing a system does not need to happen \"in all terminals by June\".", 2: "An airport does not plan to imagine a system by a deadline.", 3: "Planning to forget a system does not make sense." } },
+      { id: "vc7", n: 7, vocabId: "v07", prompt: "Several unexpected difficulties ______ during the first week of the new ferry service.", options: ["emerged", "arranged", "borrowed", "supplied"], answer: 0, context: "The gap needs a verb with no object; difficulties appeared.", why: { 1: "\"Arranged\" needs an object (arranged something), and difficulties do not arrange things.", 2: "\"Borrowed\" needs an object, and difficulties cannot borrow.", 3: "\"Supplied\" needs an object, and difficulties cannot supply anything." } },
+      { id: "vc8", n: 8, vocabId: "v08", prompt: "Without enough passengers, the night bus service is not financially ______.", options: ["viable", "visible", "careful", "polite"], answer: 0, context: "\"financially\" + \"without enough passengers\" is about whether the service can pay for itself.", why: { 1: "\"Visible\" means can be seen; \"financially visible\" has no meaning here.", 2: "A service cannot be \"financially careful\"; people can be careful.", 3: "\"Polite\" describes behaviour, not money." } },
+      { id: "vc9", n: 9, vocabId: "v09", prompt: "Constant noise from the construction site was very ______ for students trying to study.", options: ["disruptive", "helpful", "peaceful", "generous"], answer: 0, context: "Noise stops students from studying normally.", why: { 1: "Noise does not help students who are trying to study.", 2: "\"Peaceful\" is the opposite of constant noise.", 3: "\"Generous\" describes a person who gives, not noise." } },
+      { id: "vc10", n: 10, vocabId: "v10", prompt: "The company ______ that its website had given passengers the wrong departure times.", options: ["acknowledged", "delivered", "repaired", "travelled"], answer: 0, context: "A that-clause after the verb reports a fact the company admitted.", why: { 1: "\"Delivered\" is not followed by a that-clause about a mistake.", 2: "You repair an object, not a that-clause.", 3: "\"Travelled\" cannot be followed by a that-clause." } }
+    ]
+  },
+
+  /* ---------------- READING PASSAGES ---------------- */
+  passages: [
+    {
+      id: "p1", number: 1, title: "Crossing the river in a different way", range: "Questions 1–10",
+      durationSeconds: 900,
+      credit: "Original teacher-authored practice text (fictional scenario).",
+      paragraphs: [
+        { id: "p1A", label: "A", sentences: [
+          "Many residents of the fictional town of Larchford live on one side of the river and work on the other.",
+          "Although the banks are less than half a kilometre apart, the nearest road bridge is several kilometres away.",
+          "Travelling by bus therefore involves a long detour.",
+          "The idea of a passenger ferry did not come from the tourism office, as might be expected in a riverside town.",
+          "It was first proposed by nurses at the town hospital, who collected signatures after several colleagues complained about the time they spent getting to work.",
+          "Local businesses supported the proposal later." ] },
+        { id: "p1B", label: "B", sentences: [
+          "The council initially considered building a new passenger terminal.",
+          "However, a survey showed that passengers mainly needed somewhere dry to wait for the boat.",
+          "An unused room in the library, which stood close to the proposed landing point, was made available instead.",
+          "There was no need to construct a waiting building.",
+          "A noticeboard in the room displayed departure times, and staff could inform people about cancellations without leaving the building.",
+          "The arrangement avoided a large construction bill, although the library needed an additional member of staff on busy mornings." ] },
+        { id: "p1C", label: "C", sentences: [
+          "The engineers faced a different problem at the water's edge.",
+          "The height of the river varied considerably between seasons, so a fixed set of steps would not always provide safe access to a boat.",
+          "They chose a floating landing that moved up and down with the water level.",
+          "A gauge was installed beside the landing to measure the depth of the water.",
+          "It enabled the crew to decide whether the ferry could operate on days when the river was unusually shallow.",
+          "The new landing was tested before the public service began." ] },
+        { id: "p1D", label: "D", sentences: [
+          "One of the aims was to make the ferry useful to people who did not own a car.",
+          "At first, passengers travelling by bicycle had nowhere secure to leave their bikes.",
+          "The council installed racks next to both landing points rather than making space for large numbers of bicycles on the boat.",
+          "During the first month, volunteers stood beside the ticket machines and explained how the service worked.",
+          "They were not responsible for checking tickets or maintaining the equipment.",
+          "Their role was simply to help passengers unfamiliar with the new system." ] },
+        { id: "p1E", label: "E", sentences: [
+          "For the initial trial, the ferry ran only on weekdays.",
+          "The first expansion to the timetable was a Saturday service, which made the boat available to people travelling to the market at the weekend.",
+          "Sunday operations were discussed but postponed.",
+          "The ferry company reported total passenger numbers for each day, but its published figures did not identify how many passengers were visitors from outside the town.",
+          "This made it difficult to evaluate the ferry's contribution to tourism, although the council could use the figures to decide whether more departures were needed." ] },
+        { id: "p1F", label: "F", sentences: [
+          "The biggest change came when the town's bus operator joined the scheme.",
+          "Previously, passengers who took both the ferry and a connecting bus had to buy separate tickets.",
+          "Under the new arrangement, a single ticket covered both parts of the journey, with no extra charge for changing vehicles.",
+          "The council also adjusted bus departure times so that ferry users did not have to wait long.",
+          "The ferry was never intended to replace the road bridge; its purpose was to provide a useful alternative.",
+          "Whether a transport project succeeds, the Larchford example suggests, depends as much on its connections with other services as on the vehicle itself." ] }
+      ],
+      groups: [
+        { id: "p1g1", type: "short", range: "Questions 1–3", instructions: "Answer the questions below.", limitText: "Choose ONE WORD ONLY from the passage for each answer.", wordLimit: 1,
+          questions: [
+            { id: "q1", n: 1, prompt: "Who originally proposed the ferry service?", accept: ["nurses"], display: "nurses",
+              ev: { pid: "p1A", s: 5, quote: "It was first proposed by nurses at the town hospital" },
+              match: "\"originally proposed\" = \"first proposed by\"",
+              exp: "The question asks for people, so look for the person or group linked to \"first proposed\". Sentence 5 of Paragraph A says the idea was first proposed by nurses at the town hospital. \"Local businesses\" only supported it later, so they did not originally propose it.",
+              trap: "\"hospital\" is the workplace, not the people. The tourism office is mentioned only to say the idea did NOT come from there." },
+            { id: "q2", n: 2, prompt: "In which building could passengers wait indoors?", accept: ["library"], display: "library",
+              ev: { pid: "p1B", s: 3, quote: "An unused room in the library" },
+              match: "\"wait indoors\" = \"somewhere dry to wait\"; \"building\" = \"the library\"",
+              exp: "Paragraph B explains that passengers needed somewhere dry to wait, and a room in the library was made available. The question asks for a building, so the one-word answer is \"library\". The passenger terminal was only considered and never built.",
+              trap: "\"terminal\" appears first in the paragraph, but it was never constructed." },
+            { id: "q3", n: 3, prompt: "Which instrument helped the crew assess water depth?", accept: ["gauge"], display: "gauge",
+              ev: { pid: "p1C", s: 4, quote: "A gauge was installed beside the landing to measure the depth of the water." },
+              match: "\"instrument\" = a device; \"assess water depth\" = \"measure the depth of the water\"",
+              exp: "Paragraph C names the device that measured the depth of the water: a gauge. The next sentence confirms it helped the crew decide whether the ferry could operate. The floating landing moves with the water but does not measure anything.",
+              trap: "\"landing\" is near the answer but is a platform, not a measuring instrument." }
+          ] },
+        { id: "p1g2", type: "gap", range: "Questions 4–7", instructions: "Complete the sentences below.", limitText: "Choose ONE WORD ONLY from the passage for each answer.", wordLimit: 1,
+          questions: [
+            { id: "q4", n: 4, prompt: "The council provided ___ so that cyclists could leave their bicycles safely.", accept: ["racks"], display: "racks",
+              ev: { pid: "p1D", s: 3, quote: "The council installed racks next to both landing points" },
+              match: "\"provided\" = \"installed\"; \"leave their bicycles safely\" = \"nowhere secure to leave their bikes\"",
+              exp: "Paragraph D first describes the problem: cyclists had nowhere secure to leave their bikes. The solution in the next sentence is that the council installed racks. The gap follows \"provided\", so a plural noun fits: \"racks\".",
+              trap: "The boat itself was not changed to carry large numbers of bicycles." },
+            { id: "q5", n: 5, prompt: "During the opening month, ___ helped passengers understand the ticket system.", accept: ["volunteers"], display: "volunteers",
+              ev: { pid: "p1D", s: 4, quote: "volunteers stood beside the ticket machines and explained how the service worked" },
+              match: "\"opening month\" = \"first month\"; \"helped passengers understand\" = \"explained how the service worked\"",
+              exp: "Sentence 4 of Paragraph D says that during the first month volunteers stood beside the ticket machines and explained how the service worked. The gap needs a plural noun for people, so the answer is \"volunteers\".",
+              trap: "\"staff\" and \"crew\" are mentioned elsewhere in the passage, but not for this role." },
+            { id: "q6", n: 6, prompt: "The first day added to the weekday timetable was ___.", accept: ["saturday"], display: "Saturday",
+              ev: { pid: "p1E", s: 2, quote: "The first expansion to the timetable was a Saturday service" },
+              match: "\"first day added\" = \"first expansion to the timetable\"",
+              exp: "Paragraph E says the ferry first ran only on weekdays and that the first expansion was a Saturday service. Sunday operations were discussed but postponed, so Sunday was not added first.",
+              trap: "\"Sunday\" is mentioned, but it was postponed." },
+            { id: "q7", n: 7, prompt: "After the bus operator joined the scheme, passengers could complete both stages of their trip using one ___.", accept: ["ticket"], display: "ticket",
+              ev: { pid: "p1F", s: 3, quote: "a single ticket covered both parts of the journey" },
+              match: "\"both stages of their trip\" = \"both parts of the journey\"; \"one\" = \"a single\"",
+              exp: "Paragraph F describes the change after the bus operator joined: a single ticket covered both parts of the journey. \"one\" is already in the sentence, so only \"ticket\" is needed. Writing \"single ticket\" would break the ONE WORD ONLY limit.",
+              trap: "\"tickets\" (plural) refers to the old system of separate tickets." }
+          ] },
+        { id: "p1g3", type: "tfng", range: "Questions 8–10", instructions: "Do the following statements agree with the information given in Reading Passage 1? Choose TRUE, FALSE or NOT GIVEN.", limitText: "TRUE if the statement agrees with the information · FALSE if the statement contradicts the information · NOT GIVEN if there is no information on this",
+          options: ["TRUE", "FALSE", "NOT GIVEN"],
+          questions: [
+            { id: "q8", n: 8, prompt: "The council constructed a new building specifically for passengers to wait in.", accept: ["FALSE"], display: "FALSE",
+              ev: { pid: "p1B", s: 4, quote: "There was no need to construct a waiting building." },
+              match: "\"constructed a new building ... to wait in\" vs \"no need to construct a waiting building\"",
+              exp: "The council first considered a new terminal, but Paragraph B states there was no need to construct a waiting building because a library room was used instead. The statement says the opposite of the passage, so it is FALSE." },
+            { id: "q9", n: 9, prompt: "Visitors from outside Larchford preferred afternoon ferry departures to morning ones.", accept: ["NOT GIVEN"], display: "NOT GIVEN", notGiven: true,
+              ev: { pid: "p1E", s: 4, quote: "its published figures did not identify how many passengers were visitors from outside the town" },
+              match: "\"Visitors from outside Larchford\" = \"visitors from outside the town\"; but no information about times of day",
+              exp: "The passage does not mention afternoon or morning departures, or any preference of visitors. The closest text is in Paragraph E, which says the figures did not even identify how many passengers were visitors. Because nothing supports or contradicts the statement, the answer is NOT GIVEN.",
+              trap: "\"busy mornings\" in Paragraph B is about library staff, not visitors' preferences." },
+            { id: "q10", n: 10, prompt: "Under the new arrangement, ferry passengers could transfer to a connecting bus without paying an additional fare.", accept: ["TRUE"], display: "TRUE",
+              ev: { pid: "p1F", s: 3, quote: "with no extra charge for changing vehicles" },
+              match: "\"transfer\" = \"changing vehicles\"; \"without paying an additional fare\" = \"no extra charge\"",
+              exp: "Paragraph F says that under the new arrangement one ticket covered both parts of the journey, with no extra charge for changing vehicles. Transferring from the ferry to the bus is changing vehicles, so the statement agrees with the passage: TRUE." }
+          ] }
+      ]
+    },
+    {
+      id: "p2", number: 2, title: "Finding the right gate", range: "Questions 11–20",
+      durationSeconds: 900,
+      credit: "Original teacher-authored practice text (imaginary case study).",
+      paragraphs: [
+        { id: "p2A", label: "A", sentences: [
+          "For passengers at a large airport, the most difficult part of a journey may be the few minutes immediately after entering the terminal.",
+          "The airport in this imaginary case study has two departure halls connected by a long corridor.",
+          "Each hall contains shops, security checkpoints and boarding gates.",
+          "For years, the airport measured the quality of its passenger information mainly by asking whether people could read individual signs.",
+          "A new project took a different approach: it examined whether passengers could make the right decisions at every stage of their walk, from the entrance to the appropriate hall." ] },
+        { id: "p2B", label: "B", sentences: [
+          "At the entrance, researchers observed passengers reading several signs before choosing a direction.",
+          "Many were perfectly capable of reading the letters, but they could not identify which sign applied to their particular flight.",
+          "All signs had similar colours and several arrows were visible at the same time.",
+          "Making the lettering larger would not solve this problem, because the difficulty was selecting relevant information, not seeing the words.",
+          "Researchers therefore followed passengers along complete routes rather than asking them to read signs in an isolated room." ] },
+        { id: "p2C", label: "C", sentences: [
+          "The project team designed two physical changes for a pilot scheme.",
+          "First, coloured bands were painted along the corridor, with each colour corresponding to one departure hall.",
+          "Second, a distinctive symbol was assigned to each hall and repeated at key decision points.",
+          "The team considered installing additional electronic screens, increasing the number of languages on signs and introducing more frequent loudspeaker announcements.",
+          "None of these three ideas was implemented during the pilot.",
+          "By limiting the changes, the team hoped to learn whether consistent visual guidance could make a difference." ] },
+        { id: "p2D", label: "D", sentences: [
+          "A separate problem emerged near security.",
+          "Passengers who entered the correct hall sometimes joined a queue intended for a different checkpoint.",
+          "It was discovered that signs displaying the word 'security' pointed toward the general area but did not show where individual queues began.",
+          "Staff used movable barriers to divide the queues and continued to provide verbal directions when necessary.",
+          "An important lesson was that a sign may guide a passenger to the correct location without explaining what to do on arrival.",
+          "Clear physical arrangements are equally important." ] },
+        { id: "p2E", label: "E", sentences: [
+          "During the pilot, observers used tablets to count wrong turns, recording a mistake whenever a passenger walked down a corridor and then returned after realising it was incorrect.",
+          "They did not record names, because the project was designed to study navigation rather than identify individuals.",
+          "After reaching the hall, passengers answered a short questionnaire about their confidence in finding their way.",
+          "The researchers separately measured the time taken for the walk.",
+          "They found that the new guidance reduced errors, but the improvement in speed was particularly noticeable among people who had previously chosen the wrong hall." ] },
+        { id: "p2F", label: "F", sentences: [
+          "The researchers were careful about the conclusions they drew.",
+          "The trial involved only passengers starting their journey at the airport entrance.",
+          "People arriving on connecting flights enter the terminal at different points, and the effectiveness of the system for them was not tested.",
+          "Nor did the researchers claim that coloured bands and symbols would remove the need for staff.",
+          "The study was useful because it demonstrated a way of assessing the whole journey rather than testing individual signs.",
+          "Other airports could follow this approach while developing their own solutions, based on the particular decisions passengers face." ] }
+      ],
+      groups: [
+        { id: "p2g1", type: "paraMatch", range: "Questions 11–13", instructions: "Reading Passage 2 has six paragraphs, A–F. Which paragraph contains the following information? Choose the correct letter, A–F.", limitText: "You may use any letter more than once.",
+          options: ["A", "B", "C", "D", "E", "F"],
+          questions: [
+            { id: "q11", n: 11, prompt: "a limitation concerning a category of air travellers that was not included in the trial", accept: ["F"], display: "F",
+              ev: { pid: "p2F", s: 3, quote: "People arriving on connecting flights enter the terminal at different points, and the effectiveness of the system for them was not tested." },
+              match: "\"a category of air travellers\" = \"people arriving on connecting flights\"; \"not included in the trial\" = \"was not tested\"",
+              exp: "Paragraph F is about the limits of the researchers' conclusions. It states that the trial involved only passengers starting at the entrance, so the system was not tested for people on connecting flights. This is a limitation about one group of travellers, so the answer is F." },
+            { id: "q12", n: 12, prompt: "an explanation of why improving the visibility of writing would not solve a particular problem", accept: ["B"], display: "B",
+              ev: { pid: "p2B", s: 4, quote: "Making the lettering larger would not solve this problem, because the difficulty was selecting relevant information, not seeing the words." },
+              match: "\"improving the visibility of writing\" = \"making the lettering larger\"; \"why\" = \"because\"",
+              exp: "Paragraph B explains that passengers could read the letters but could not tell which sign applied to their flight. It then gives the reason larger lettering would not help: the difficulty was selecting relevant information, not seeing the words. This is the explanation the question describes, so the answer is B." },
+            { id: "q13", n: 13, prompt: "a difficulty that arose even after people had reached the appropriate hall", accept: ["D"], display: "D",
+              ev: { pid: "p2D", s: 2, quote: "Passengers who entered the correct hall sometimes joined a queue intended for a different checkpoint." },
+              match: "\"after people had reached the appropriate hall\" = \"passengers who entered the correct hall\"; \"difficulty\" = \"a separate problem\"",
+              exp: "Paragraph D introduces a separate problem near security. Passengers who had already entered the correct hall sometimes joined the wrong queue, because signs did not show where individual queues began. This matches a difficulty after reaching the right hall, so the answer is D.",
+              trap: "Paragraph E mentions \"after reaching the hall\" too, but it describes a questionnaire, not a difficulty." }
+          ] },
+        { id: "p2g2", type: "mcq", range: "Questions 14–15", instructions: "Choose the correct letter, A, B, C or D.", limitText: "",
+          questions: [
+            { id: "q14", n: 14, prompt: "What was the main purpose of the new project at the airport?", options: ["To check how easily passengers could read individual signs.", "To determine which shops passengers visited on their way to departures.", "To assess how successfully passengers made decisions along their entire route.", "To compare the amount of time spent at different security checkpoints."], accept: ["C"], display: "C",
+              ev: { pid: "p2A", s: 5, quote: "it examined whether passengers could make the right decisions at every stage of their walk" },
+              match: "\"assess how successfully passengers made decisions\" = \"examined whether passengers could make the right decisions\"; \"entire route\" = \"every stage of their walk\"",
+              exp: "Paragraph A contrasts the old method with the new project. The new project examined whether passengers could make the right decisions at every stage of their walk, which matches C.",
+              why: { A: "A describes the airport's old method (\"asking whether people could read individual signs\"), not the new project.", B: "Shops are mentioned only as part of each hall; the project did not study which shops people visited.", D: "Time was measured later for the walk, but comparing time at security checkpoints is not mentioned." } },
+            { id: "q15", n: 15, prompt: "What lesson did the researchers learn from the problem near security?", options: ["Passengers should be told the name of their checkpoint before they arrive at the airport.", "Guiding people to a location does not guarantee that they know what to do there.", "Staff directions are unnecessary when passengers can read the signs.", "Most passengers entered the wrong departure hall because of the queues."], accept: ["B"], display: "B",
+              ev: { pid: "p2D", s: 5, quote: "a sign may guide a passenger to the correct location without explaining what to do on arrival" },
+              match: "\"lesson\" = \"An important lesson was\"; \"does not guarantee that they know what to do there\" = \"without explaining what to do on arrival\"",
+              exp: "Paragraph D states the lesson directly: a sign may guide a passenger to the correct location without explaining what to do on arrival. Option B paraphrases this idea.",
+              why: { A: "The passage does not suggest telling passengers the checkpoint name before they arrive.", C: "Staff continued to give verbal directions, so the passage does not say they are unnecessary.", D: "The problem happened to passengers who had already entered the correct hall." } }
+          ] },
+        { id: "p2g3", type: "multi", range: "Questions 16–17", instructions: "Choose TWO letters, A–E.", limitText: "Which TWO changes to visual guidance were implemented during the pilot scheme?", pick: 2,
+          options: ["Installing additional electronic screens.", "Introducing colour-coded routes along the corridor.", "Displaying information in more languages.", "Repeating a distinctive symbol for each hall.", "Making more announcements over loudspeakers."],
+          answerSet: ["B", "D"],
+          questions: [
+            { id: "q16", n: 16, display: "B or D (either order)", ev: { pid: "p2C", s: 2, quote: "coloured bands were painted along the corridor" },
+              match: "\"colour-coded routes along the corridor\" = \"coloured bands were painted along the corridor\"",
+              exp: "Paragraph C lists the two physical changes that were actually made. The first is coloured bands along the corridor, each colour matching one hall (option B). Options A, C and E were only considered: the passage says none of these three ideas was implemented." },
+            { id: "q17", n: 17, display: "D or B (either order)", ev: { pid: "p2C", s: 3, quote: "a distinctive symbol was assigned to each hall and repeated at key decision points" },
+              match: "\"repeating a distinctive symbol for each hall\" = \"a distinctive symbol was assigned to each hall and repeated\"",
+              exp: "The second implemented change is a distinctive symbol for each hall, repeated at key decision points (option D). Questions 16–17 give one mark for each different correct letter, in either order." }
+          ] },
+        { id: "p2g4", type: "summary", range: "Questions 18–20", instructions: "Complete the summary below.", limitText: "Choose ONE WORD ONLY from the passage for each answer.", wordLimit: 1,
+          summaryTitle: "Evaluating the pilot scheme",
+          summary: "Researchers tracked navigation errors by counting wrong {q18}. To protect passengers' identities, the observers did not collect their {q19}. A questionnaire then measured the passengers' {q20} in making their way through the terminal.",
+          questions: [
+            { id: "q18", n: 18, accept: ["turns"], display: "turns",
+              ev: { pid: "p2E", s: 1, quote: "observers used tablets to count wrong turns" },
+              match: "\"tracked navigation errors by counting wrong ___\" = \"count wrong turns\"",
+              exp: "Paragraph E says observers counted wrong turns, recording a mistake whenever a passenger walked down the wrong corridor. The summary already gives \"wrong\", so only \"turns\" is needed.",
+              trap: "\"tablets\" is what the observers used, not what they counted." },
+            { id: "q19", n: 19, accept: ["names"], display: "names",
+              ev: { pid: "p2E", s: 2, quote: "They did not record names" },
+              match: "\"to protect passengers' identities\" = \"rather than identify individuals\"; \"did not collect\" = \"did not record\"",
+              exp: "Sentence 2 of Paragraph E says the observers did not record names because the study was not meant to identify individuals. The gap follows \"their\", so a plural noun fits: \"names\"." },
+            { id: "q20", n: 20, accept: ["confidence"], display: "confidence",
+              ev: { pid: "p2E", s: 3, quote: "a short questionnaire about their confidence in finding their way" },
+              match: "\"questionnaire then measured\" = \"answered a short questionnaire about\"; \"making their way\" = \"finding their way\"",
+              exp: "Paragraph E states that passengers answered a questionnaire about their confidence in finding their way. The gap needs a noun after \"the passengers'\", so the answer is \"confidence\".",
+              trap: "Time was measured separately by the researchers, not by the questionnaire." }
+          ] }
+      ]
+    },
+    {
+      id: "p3", number: 3, title: "A better way to manage visitor numbers?", range: "Questions 21–30",
+      durationSeconds: 900,
+      credit: "Original teacher-authored practice text (opinion article).",
+      paragraphs: [
+        { id: "p3A", label: "A", sentences: [
+          "Debates about popular destinations often begin with the number of people who visit in a year.",
+          "Yet an annual total can hide much of the real difficulty.",
+          "A town may have plenty of space for travellers on most days but become almost impossible to walk through during a few summer weekends.",
+          "A strict limit on all visitors might reduce the problem, but it would also affect quieter periods when local businesses have room for more customers.",
+          "I believe that some destinations will need a cap on visitor numbers; however, a cap alone cannot deal with every problem.",
+          "Before introducing one, authorities should understand when and where pressure is greatest." ] },
+        { id: "p3B", label: "B", sentences: [
+          "Encouraging visitors to come outside the usual peak periods is often suggested as an alternative.",
+          "In theory, hotels, restaurants and small shops would gain customers in months when trade is normally slow.",
+          "In practice, extending the tourist season may require businesses to employ staff on days when there is little demand.",
+          "Staying open for longer is not free: owners must pay for heating, electricity and wages.",
+          "In my view, it is unreasonable to expect shops to extend their opening hours when there is no realistic prospect of enough customers to cover these costs.",
+          "Changing the tourism calendar requires cooperation rather than simply telling businesses what to do." ] },
+        { id: "p3C", label: "C", sentences: [
+          "Public transport can make travel outside the busiest periods practical or impossible.",
+          "Consider a village with a popular evening cultural performance.",
+          "If the last bus departs before the event finishes, visitors without cars may decide not to attend.",
+          "Similarly, a Sunday attraction may receive few visitors because there are no suitable bus services, not because travellers find the attraction uninteresting.",
+          "Planners need to match timetables to the activities they are promoting.",
+          "A carefully timed connection may therefore achieve more than an expensive advertising campaign, especially in places where visitors cannot easily travel without a car." ] },
+        { id: "p3D", label: "D", sentences: [
+          "Another proposal is to direct tourists away from crowded attractions and towards less familiar places.",
+          "This sounds attractive, but moving a crowd is not the same as solving a problem.",
+          "A quiet coastal path, for instance, may seem like an ideal alternative to a busy beach.",
+          "However, it might pass through an area where birds breed, or lead to a settlement with no public toilets.",
+          "The arrival of large groups could create a new problem in a place previously unaffected by tourism.",
+          "Authorities should assess the suitability of alternative locations before promoting them, rather than assuming that a quiet place has unlimited capacity." ] },
+        { id: "p3E", label: "E", sentences: [
+          "The people who live in tourist destinations have knowledge that is difficult to obtain from a visitor survey.",
+          "Residents know which streets become blocked when schoolchildren go home and where noise is most disruptive at night.",
+          "Their priorities may differ from those of hotel owners, and different residents may disagree with each other.",
+          "I would involve local people in designing any visitor-distribution plan before it is advertised; asking for comments after the campaign has started is not enough.",
+          "A management strategy is more likely to work if it acknowledges that the interests of a community are not all identical." ] },
+        { id: "p3F", label: "F", sentences: [
+          "Finally, authorities need to decide how they will tell whether a policy has succeeded.",
+          "A campaign that attracts thousands of extra visitors can easily be called a marketing success.",
+          "Yet it may leave residents facing longer queues, rubbish collection problems or crowded buses.",
+          "A more useful assessment would examine several outcomes, including how visitors are distributed across the day, whether businesses remain financially viable and whether residents feel that their everyday lives have improved.",
+          "In this sense, good tourism management is not simply about increasing the number of customers.",
+          "It is about creating conditions in which travel can continue without making the destination a worse place to live." ] }
+      ],
+      groups: [
+        { id: "p3g1", type: "headings", range: "Questions 21–26", instructions: "Reading Passage 3 has six paragraphs, A–F. Choose the correct heading for each paragraph from the list of headings below.", limitText: "Choose the correct Roman numeral, i–ix.",
+          headings: [
+            ["i", "Connecting transport schedules with visitor activities"],
+            ["ii", "A complete ban as the only effective response"],
+            ["iii", "A cultural performance designed to attract evening crowds"],
+            ["iv", "How annual figures can conceal periods of intense pressure"],
+            ["v", "The importance of involving residents before a plan is launched"],
+            ["vi", "The danger of transferring pressure to another location"],
+            ["vii", "The hidden costs of extending the tourist season"],
+            ["viii", "Using wider measures to judge the results of a policy"],
+            ["ix", "An automatic increase in profits outside the busiest months"] ],
+          questions: [
+            { id: "q21", n: 21, prompt: "Paragraph A", para: "p3A", accept: ["iv"], display: "iv",
+              ev: { pid: "p3A", s: 2, quote: "Yet an annual total can hide much of the real difficulty." },
+              match: "\"annual figures can conceal\" = \"an annual total can hide\"; \"periods of intense pressure\" = \"a few summer weekends\", \"when and where pressure is greatest\"",
+              exp: "Paragraph A argues that a yearly total can hide the real problem: a town may be fine most days but overcrowded on a few summer weekends. It ends by saying authorities should understand when and where pressure is greatest. This matches heading iv.",
+              trap: "Heading ii is wrong: the writer says a cap alone cannot solve every problem, not that a complete ban is the only answer." },
+            { id: "q22", n: 22, prompt: "Paragraph B", para: "p3B", accept: ["vii"], display: "vii",
+              ev: { pid: "p3B", s: 4, quote: "Staying open for longer is not free: owners must pay for heating, electricity and wages." },
+              match: "\"hidden costs\" = \"is not free: owners must pay for heating, electricity and wages\"; \"extending the tourist season\" = \"extending the tourist season\"",
+              exp: "Paragraph B starts with the theory that off-peak visitors bring customers, but its main point is the practical cost: staff, heating, electricity and wages. These costs are easy to overlook, which matches heading vii.",
+              trap: "Heading ix (an automatic increase in profits) repeats only the theory in sentence 2, which the writer then questions." },
+            { id: "q23", n: 23, prompt: "Paragraph C", para: "p3C", accept: ["i"], display: "i",
+              ev: { pid: "p3C", s: 5, quote: "Planners need to match timetables to the activities they are promoting." },
+              match: "\"connecting transport schedules\" = \"match timetables\"; \"visitor activities\" = \"the activities they are promoting\"",
+              exp: "Paragraph C uses two examples (an evening performance and a Sunday attraction) to show that bus times decide whether visitors can come. The key sentence says planners need to match timetables to activities, which is heading i.",
+              trap: "Heading iii describes only one example, the evening performance, not the main idea of the paragraph." },
+            { id: "q24", n: 24, prompt: "Paragraph D", para: "p3D", accept: ["vi"], display: "vi",
+              ev: { pid: "p3D", s: 2, quote: "This sounds attractive, but moving a crowd is not the same as solving a problem." },
+              match: "\"transferring pressure to another location\" = \"moving a crowd\", \"create a new problem in a place previously unaffected\"",
+              exp: "Paragraph D discusses sending tourists to quieter places. The writer warns that moving a crowd can simply create a new problem somewhere else, such as a coastal path where birds breed. This danger matches heading vi." },
+            { id: "q25", n: 25, prompt: "Paragraph E", para: "p3E", accept: ["v"], display: "v",
+              ev: { pid: "p3E", s: 4, quote: "I would involve local people in designing any visitor-distribution plan before it is advertised" },
+              match: "\"involving residents\" = \"involve local people\"; \"before a plan is launched\" = \"before it is advertised\"",
+              exp: "Paragraph E explains that residents have useful local knowledge and different priorities. The writer says they should help design a plan before it is advertised, not only comment after the campaign starts. This matches heading v." },
+            { id: "q26", n: 26, prompt: "Paragraph F", para: "p3F", accept: ["viii"], display: "viii",
+              ev: { pid: "p3F", s: 4, quote: "A more useful assessment would examine several outcomes" },
+              match: "\"wider measures\" = \"several outcomes\"; \"judge the results of a policy\" = \"tell whether a policy has succeeded\", \"assessment\"",
+              exp: "Paragraph F asks how authorities can tell whether a policy has succeeded. The writer rejects visitor numbers alone and proposes examining several outcomes: visitor distribution, business viability and residents' everyday lives. This matches heading viii.",
+              trap: "Heading iv is about annual totals hiding peaks (Paragraph A), not about evaluating a policy." }
+          ] },
+        { id: "p3g2", type: "ynng", range: "Questions 27–30", instructions: "Do the following statements agree with the views of the writer in Reading Passage 3? Choose YES, NO or NOT GIVEN.", limitText: "YES if the statement agrees with the views of the writer · NO if the statement contradicts the views of the writer · NOT GIVEN if it is impossible to say what the writer thinks about this",
+          options: ["YES", "NO", "NOT GIVEN"],
+          questions: [
+            { id: "q27", n: 27, prompt: "The writer believes that limits on visitor numbers are unnecessary at every destination.", accept: ["NO"], display: "NO",
+              ev: { pid: "p3A", s: 5, quote: "I believe that some destinations will need a cap on visitor numbers" },
+              match: "\"limits on visitor numbers\" = \"a cap on visitor numbers\"; \"unnecessary at every destination\" vs \"some destinations will need\"",
+              exp: "In Paragraph A the writer states that some destinations will need a cap on visitor numbers. The statement claims limits are unnecessary everywhere, which contradicts this view. The answer is NO.",
+              trap: "The writer also says \"a cap alone cannot deal with every problem\" — this limits the value of caps but does not say they are never needed." },
+            { id: "q28", n: 28, prompt: "The writer believes that businesses should not be expected to stay open for longer when the expected income is insufficient.", accept: ["YES"], display: "YES",
+              ev: { pid: "p3B", s: 5, quote: "it is unreasonable to expect shops to extend their opening hours when there is no realistic prospect of enough customers to cover these costs" },
+              match: "\"should not be expected\" = \"unreasonable to expect\"; \"stay open for longer\" = \"extend their opening hours\"; \"expected income is insufficient\" = \"no realistic prospect of enough customers to cover these costs\"",
+              exp: "\"In my view\" signals the writer's opinion in Paragraph B. The writer says it is unreasonable to expect shops to open longer if there will not be enough customers to cover the costs. This agrees with the statement: YES." },
+            { id: "q29", n: 29, prompt: "The writer believes local residents should be allowed to use public buses free of charge.", accept: ["NOT GIVEN"], display: "NOT GIVEN", notGiven: true,
+              ev: { pid: "p3C", s: 5, quote: "Planners need to match timetables to the activities they are promoting." },
+              match: "\"public buses\" appears in Paragraph C as bus services and timetables; \"free of charge\" and residents' fares are not discussed",
+              exp: "Paragraph C discusses bus timetables and connections for visitors, and Paragraph F mentions crowded buses. The writer never discusses fares or whether residents should travel free. It is impossible to say what the writer thinks, so the answer is NOT GIVEN.",
+              trap: "Seeing \"bus\" in the passage is not enough; the specific idea of free travel must be present." },
+            { id: "q30", n: 30, prompt: "The writer believes residents should contribute to a visitor-management plan before its promotion begins.", accept: ["YES"], display: "YES",
+              ev: { pid: "p3E", s: 4, quote: "I would involve local people in designing any visitor-distribution plan before it is advertised" },
+              match: "\"residents should contribute\" = \"involve local people in designing\"; \"before its promotion begins\" = \"before it is advertised\"",
+              exp: "In Paragraph E the writer says \"I would involve local people\" in designing a plan before it is advertised, and that asking for comments later is not enough. This agrees with the statement: YES." }
+          ] }
+      ]
+    }
+  ]
+};
+
+</script>
+<script>
+/* =====================================================================
+   GENERIC APP CODE — reads only from CONTENT. Do not put unit content here.
+   ===================================================================== */
+(function () {
+'use strict';
+const C = CONTENT;
+const NS = 'rp|' + C.unitId + '|' + C.version;
+const SVGNS = 'http://www.w3.org/2000/svg';
+const SCHEMA = 1;
+const root = document.getElementById('root');
+
+/* ---------------- Utilities ---------------- */
+function h(tag, attrs) {
+  const el = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k === 'html') el.innerHTML = v; /* trusted CONTENT markup only */
+    else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (v === true) el.setAttribute(k, '');
+    else el.setAttribute(k, v);
+  }
+  for (let i = 2; i < arguments.length; i++) add(el, arguments[i]);
+  return el;
+}
+function add(el, c) {
+  if (c == null || c === false) return;
+  if (Array.isArray(c)) { c.forEach(x => add(el, x)); return; }
+  el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+}
+function icon(id, cls, label) {
+  const s = document.createElementNS(SVGNS, 'svg');
+  s.setAttribute('viewBox', '0 0 48 48');
+  s.setAttribute('class', cls || 'ico');
+  if (label) { s.setAttribute('role', 'img'); s.setAttribute('aria-label', label); }
+  else { s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false'); }
+  const u = document.createElementNS(SVGNS, 'use');
+  u.setAttribute('href', '#' + id);
+  s.appendChild(u);
+  return s;
+}
+function randInt(n) {
+  if (window.crypto && crypto.getRandomValues) {
+    const max = Math.floor(4294967296 / n) * n; const a = new Uint32Array(1);
+    do { crypto.getRandomValues(a); } while (a[0] >= max);
+    return a[0] % n;
+  }
+  return Math.floor(Math.random() * n);
+}
+function shuffle(arr) { /* Fisher–Yates, returns new array */
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function uid(p) { return (p || 'id') + '-' + Date.now().toString(36) + '-' + randInt(1e9).toString(36); }
+function norm(s) { return String(s == null ? '' : s).normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase(); }
+function wordCount(s) { const n = norm(s); return n ? n.split(' ').length : 0; }
+function fmt(x) { if (x == null || isNaN(x)) return '—'; return Number.isInteger(x) ? String(x) : (Math.round(x * 100) / 100).toString(); }
+function score10(e, a) { return a > 0 ? 10 * e / a : null; }
+function mmss(ms) { ms = Math.max(0, ms); const t = Math.ceil(ms / 1000); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
+function dur(ms) { const t = Math.round(Math.max(0, ms) / 1000); const m = Math.floor(t / 60), s = t % 60; return (m ? m + ' min ' : '') + s + ' s'; }
+function dt(ts) { try { return new Date(ts).toLocaleString(); } catch (e) { return String(ts); } }
+const vocabById = {}; C.vocabulary.forEach(v => vocabById[v.id] = v);
+const passageById = {}; C.passages.forEach(p => passageById[p.id] = p);
+const LETTERS = 'ABCDEFGHIJ';
+
+/* ---------------- Content preparation & validation ---------------- */
+const evIssues = [];
+C.passages.forEach(p => {
+  p.paraById = {};
+  p.paragraphs.forEach(par => {
+    par.text = par.sentences.join(' ');
+    par.sStart = []; let o = 0;
+    par.sentences.forEach(s => { par.sStart.push(o); o += s.length + 1; });
+    p.paraById[par.id] = par;
+  });
+  p.allQ = [];
+  p.groups.forEach(g => g.questions.forEach(q => { q.group = g; q.passage = p; p.allQ.push(q);
+    const ev = q.ev; if (!ev) return;
+    const par = p.paraById[ev.pid];
+    const sent = par && par.sentences[ev.s - 1];
+    const idx = sent ? sent.indexOf(ev.quote) : -1;
+    if (idx < 0 || sent.indexOf(ev.quote, idx + 1) >= 0) { q.evInvalid = true; evIssues.push(q.id); }
+    else { ev.start = par.sStart[ev.s - 1] + idx; ev.end = ev.start + ev.quote.length; ev.label = par.label; }
+  }));
+});
+if (evIssues.length) console.warn('Evidence needing teacher review:', evIssues);
+
+/* ---------------- Storage ---------------- */
+const store = {
+  ok: true, mem: {},
+  get(k) { try { const v = localStorage.getItem(k); return v == null ? (this.mem[k] || null) : JSON.parse(v); } catch (e) { this.fail(); return this.mem[k] || null; } },
+  set(k, v) { this.mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { this.fail(); } },
+  del(k) { delete this.mem[k]; try { localStorage.removeItem(k); } catch (e) { this.fail(); } },
+  fail() { if (this.ok) { this.ok = false; renderTopbar(); } }
+};
+try { const t = '__rp_test'; localStorage.setItem(t, '1'); localStorage.removeItem(t); } catch (e) { store.ok = false; }
+
+/* ---------------- State ---------------- */
+const S = { session: null, data: null, view: 'register', params: {}, prefs: { mode: 'light', fs: 18 }, dialogs: [], tab: 'passage', lastSel: null };
+const prefs = store.get('rp|prefs');
+if (prefs && typeof prefs === 'object') { if (prefs.mode === 'dark' || prefs.mode === 'light') S.prefs.mode = prefs.mode; if (prefs.fs >= 16 && prefs.fs <= 28) S.prefs.fs = prefs.fs; }
+else if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) S.prefs.mode = 'dark';
+function savePrefs() { store.set('rp|prefs', S.prefs); }
+function studentKey(id) { return NS + '|stu|' + norm(id); }
+function blankData(identity) {
+  const d = { schema: SCHEMA, identity: identity, vocabCheck: { attempts: [] }, reading: {}, games: {} };
+  C.passages.forEach(p => d.reading[p.id] = { attempts: [] });
+  ['quiz', 'matching', 'sentence', 'hangman'].forEach(g => d.games[g] = { current: null, history: [], cycle: [], lastSeq: [] });
+  return d;
+}
+function validData(d) {
+  if (!d || d.schema !== SCHEMA || !d.identity || !d.vocabCheck || !Array.isArray(d.vocabCheck.attempts) || !d.reading || !d.games) return false;
+  for (const p of C.passages) if (!d.reading[p.id] || !Array.isArray(d.reading[p.id].attempts)) return false;
+  for (const g of ['quiz', 'matching', 'sentence', 'hangman']) if (!d.games[g] || !Array.isArray(d.games[g].history)) return false;
+  return true;
+}
+function save() { if (S.session && S.data) store.set(studentKey(S.session.id), S.data); }
+function loadSession() {
+  const s = store.get(NS + '|session');
+  if (s && s.id && s.name && s.group) {
+    S.session = s;
+    const d = store.get(studentKey(s.id));
+    S.data = validData(d) ? d : blankData({ name: s.name, id: s.id, group: s.group });
+    S.data.identity = { name: s.name, id: s.id, group: s.group };
+    save();
+    return true;
+  }
+  return false;
+}
+
+/* ---------------- Theme ---------------- */
+function injectSprite() {
+  let syms = '';
+  C.theme.motifs.forEach(m => { syms += '<symbol id="' + m.id + '" viewBox="0 0 48 48">' + m.svgSymbol + '</symbol>'; });
+  const pat = C.theme.patternMotifIds.map((id, i) => '<use href="#' + id + '" x="' + ((i % 2) * 60 + 8) + '" y="' + (Math.floor(i / 2) * 60 + 8) + '" width="34" height="34"/>').join('');
+  syms += '<pattern id="theme-pattern" width="120" height="120" patternUnits="userSpaceOnUse">' + pat + '</pattern>';
+  const div = document.createElement('div');
+  div.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>' + syms + '</defs></svg>';
+  document.body.prepend(div.firstChild);
+}
+function applyTheme() {
+  const t = C.theme.tokens[S.prefs.mode];
+  const r = document.documentElement;
+  for (const k in t) r.style.setProperty(k, t[k]);
+  r.setAttribute('data-mode', S.prefs.mode);
+  r.style.setProperty('--fs', S.prefs.fs + 'px');
+}
+function scopeVars(pid) {
+  const o = C.theme.passageOverrides && C.theme.passageOverrides[pid];
+  if (!o || !o[S.prefs.mode]) return null;
+  return Object.entries(o[S.prefs.mode]).map(([k, v]) => k + ':' + v).join(';');
+}
+function titleIllo(pid) { const o = C.theme.passageOverrides && C.theme.passageOverrides[pid]; return (o && o.titleIllustration) || C.theme.titleIllustration; }
+function patternSvg() {
+  const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'pattern'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+  s.setAttribute('width', '100%'); s.setAttribute('height', '100%');
+  const r = document.createElementNS(SVGNS, 'rect'); r.setAttribute('width', '100%'); r.setAttribute('height', '100%'); r.setAttribute('fill', 'url(#theme-pattern)');
+  s.appendChild(r); return s;
+}
+function divider(label) { return h('div', { class: 'divider', role: label ? null : 'presentation' }, icon(C.theme.gameSkin.badge), label ? h('span', { text: label }) : null, icon(C.theme.gameSkin.badge)); }
+
+/* ---------------- Dialogs & toast ---------------- */
+function modal(opts) {
+  const prev = document.activeElement;
+  const titleId = uid('dlg');
+  const box = h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId });
+  box.append(h('h2', { id: titleId, text: opts.title }));
+  if (opts.body) add(box, opts.body);
+  const acts = h('div', { class: 'row', style: 'margin-top:1rem;justify-content:flex-end' });
+  const ov = h('div', { class: 'overlay' }, box);
+  const close = (fromEsc) => {
+    if (!ov.isConnected) return;
+    ov.remove(); S.dialogs = S.dialogs.filter(d => d !== rec);
+    if (prev && prev.focus && prev.isConnected) prev.focus();
+    if (opts.onClose) opts.onClose(fromEsc);
+  };
+  (opts.actions || [{ label: 'Close' }]).forEach(a => {
+    acts.append(h('button', { class: 'btn ' + (a.primary ? 'primary' : (a.danger ? 'danger' : 'ghost')), type: 'button', text: a.label, onclick: () => { if (a.onClick && a.onClick() === false) return; close(); } }));
+  });
+  box.append(acts);
+  ov.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); close(true); }
+    if (e.key === 'Tab') {
+      const f = box.querySelectorAll('button,input,textarea,select,[tabindex]:not([tabindex="-1"])');
+      if (!f.length) return; const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  ov.addEventListener('mousedown', e => { if (e.target === ov) close(true); });
+  document.body.append(ov);
+  const rec = { close: close };
+  S.dialogs.push(rec);
+  const f = box.querySelector(opts.focusSel || 'input,textarea,button.primary,button');
+  if (f) f.focus();
+  return rec;
+}
+function closeAllDialogs() { S.dialogs.slice().forEach(d => d.close()); }
+function confirmBox(title, msg, okLabel, onOk, danger) {
+  modal({ title: title, body: h('p', { text: msg }), actions: [{ label: 'Cancel' }, { label: okLabel, primary: !danger, danger: !!danger, onClick: onOk }] });
+}
+let toastTimer = null;
+function toast(msg) {
+  let t = document.querySelector('.toast'); if (t) t.remove();
+  t = h('div', { class: 'toast', role: 'status', text: msg }); document.body.append(t);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 3500);
+}
+const live = h('div', { class: 'sr-only', 'aria-live': 'assertive', role: 'status' });
+
+/* ---------------- Navigation ---------------- */
+function go(view, params) {
+  S.view = view; S.params = params || {};
+  closeAllDialogs();
+  render();
+  window.scrollTo(0, 0);
+}
+function activeReading() {
+  if (!S.data) return null;
+  for (const p of C.passages) { const at = lastAttempt(S.data.reading[p.id]); if (at && at.status === 'active') return at; }
+  return null;
+}
+function activeVocab() { const a = lastAttempt(S.data && S.data.vocabCheck); return a && a.status === 'active' ? a : null; }
+function lastAttempt(rec) { return rec && rec.attempts.length ? rec.attempts[rec.attempts.length - 1] : null; }
+function firstDone(rec) { return rec ? rec.attempts.find(a => a.status === 'submitted') || null : null; }
+
+/* ---------------- Top bar ---------------- */
+const topbarEl = h('header', { class: 'topbar no-print' });
+const warnEl = h('div', { class: 'banner-warn', role: 'alert', text: 'Progress cannot be saved on this device. Keep this tab open.' });
+const mainEl = h('main', { id: 'main', tabindex: '-1' });
+function renderTopbar() {
+  topbarEl.innerHTML = '';
+  topbarEl.append(h('div', { class: 'brand' }, icon(C.theme.gameSkin.icons.reading), h('span', { text: C.title })));
+  if (S.session) topbarEl.append(h('button', { class: 'btn small ghost', type: 'button', text: 'Home', onclick: () => tryLeave(() => go('dashboard')) }));
+  topbarEl.append(h('div', { class: 'spacer' }));
+  const at = activeReading();
+  if (at) {
+    const p = passageById[at.passageId];
+    topbarEl.append(h('button', { class: 'timerchip js-timer', type: 'button', title: 'Time remaining. Click to return to the test.', 'aria-label': 'Time remaining for Passage ' + p.number + '. Click to return to the test.', onclick: () => go('test', { pid: at.passageId }) }, '⏱ ', h('span', { class: 'js-time', text: mmss(at.deadline - Date.now()) })));
+  }
+  topbarEl.append(h('button', { class: 'iconbtn', type: 'button', title: 'Decrease text size', 'aria-label': 'Decrease text size', text: 'A−', onclick: () => setFs(S.prefs.fs - 2) }));
+  topbarEl.append(h('button', { class: 'iconbtn', type: 'button', title: 'Increase text size', 'aria-label': 'Increase text size', text: 'A+', onclick: () => setFs(S.prefs.fs + 2) }));
+  topbarEl.append(h('button', { class: 'iconbtn', type: 'button', title: 'Reset text size', 'aria-label': 'Reset text size', text: 'A', onclick: () => setFs(18) }));
+  topbarEl.append(h('button', { class: 'iconbtn', type: 'button', 'aria-label': S.prefs.mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode', title: S.prefs.mode === 'dark' ? 'Light mode' : 'Dark mode', text: S.prefs.mode === 'dark' ? '☀' : '☾', onclick: toggleMode }));
+  if (S.session && S.view !== 'register') {
+    topbarEl.append(h('div', { class: 'idchip', 'aria-label': 'Student: ' + S.session.name + ', ID ' + S.session.id + ', Group ' + S.session.group },
+      h('span', { class: 'nm', text: S.session.name }), h('span', { class: 'meta', text: 'ID ' + S.session.id + ' · ' + S.session.group })));
+  }
+  warnEl.style.display = store.ok ? 'none' : 'block';
+}
+function setFs(v) { S.prefs.fs = Math.max(16, Math.min(28, v)); applyTheme(); savePrefs(); toast('Text size: ' + S.prefs.fs + ' px'); }
+function toggleMode() {
+  S.prefs.mode = S.prefs.mode === 'dark' ? 'light' : 'dark'; applyTheme(); savePrefs();
+  document.querySelectorAll('[data-scope]').forEach(el => { el.setAttribute('style', scopeVars(el.getAttribute('data-scope')) || ''); });
+  renderTopbar();
+}
+function tryLeave(fn) {
+  const r = S.view === 'game' && S.data && S.params.game && S.data.games[S.params.game].current;
+  fn(); /* unfinished game rounds are saved and can be resumed, so no confirmation is needed */
+  if (r) toast('Your round is saved. Choose Resume to continue it.');
+}
+
+/* ---------------- Render dispatcher ---------------- */
+const views = {};
+function render() {
+  if (!S.session && S.view !== 'register') S.view = 'register';
+  document.body.classList.toggle('testing', S.view === 'test' || S.view === 'rexplain');
+  renderTopbar();
+  mainEl.innerHTML = '';
+  const v = views[S.view] || views.dashboard;
+  v(mainEl, S.params);
+}
+
+/* ---------------- Registration ---------------- */
+views.register = function (m) {
+  const err = {};
+  const mk = (id, label, ac, hint) => {
+    const inp = h('input', { id: id, name: id, autocomplete: ac, required: true, maxlength: id === 'f-name' ? '80' : '30', 'aria-describedby': id + '-err' });
+    const e = h('div', { class: 'err', id: id + '-err', 'aria-live': 'polite' });
+    err[id] = e;
+    return h('div', { class: 'field' }, h('label', { for: id, text: label }), hint ? h('div', { class: 'muted', style: 'font-size:15px', text: hint }) : null, inp, e);
+  };
+  const form = h('form', { novalidate: true, onsubmit: (ev) => {
+    ev.preventDefault();
+    const name = form.querySelector('#f-name').value.normalize('NFC').trim().replace(/\s+/g, ' ');
+    const id = form.querySelector('#f-id').value.trim();
+    const group = form.querySelector('#f-group').value.normalize('NFC').trim().replace(/\s+/g, ' ');
+    let ok = true; Object.values(err).forEach(e => e.textContent = '');
+    if (name.length < 2 || name.length > 80 || !/\p{L}/u.test(name)) { err['f-name'].textContent = 'Please enter your full name (2–80 characters, including letters).'; ok = false; }
+    if (!/^[A-Za-z0-9]{2,20}$/.test(id)) { err['f-id'].textContent = 'Student ID must be 2–20 letters or numbers, with no spaces or symbols.'; ok = false; }
+    if (group.length < 1 || group.length > 30) { err['f-group'].textContent = 'Please enter your group (1–30 characters).'; ok = false; }
+    if (!ok) { const f = form.querySelector('.err:not(:empty)'); if (f) f.previousElementSibling.focus(); return; }
+    S.session = { name: name, id: id, group: group };
+    store.set(NS + '|session', S.session);
+    const d = store.get(studentKey(id));
+    S.data = validData(d) ? d : blankData(S.session);
+    S.data.identity = Object.assign({}, S.session);
+    save();
+    const fin = finalizeExpiredOnLoad();
+    if (fin) go('rresults', { pid: fin.passageId, aid: fin.id }); else go('dashboard');
+  } },
+    mk('f-name', 'Full Name', 'name'), mk('f-id', 'Student ID', 'off', 'Letters and numbers only. Leading zeros are kept.'), mk('f-group', 'Group', 'off'),
+    h('p', { class: 'notice', text: 'Your details, answers and scores are stored only in this browser. They are not sent to your teacher or any online service.' }),
+    h('button', { class: 'btn primary', type: 'submit', text: 'Start Learning' }));
+  m.append(h('div', { class: 'hero fadein', style: 'margin-bottom:1.2rem' }, patternSvg(),
+    h('div', { class: 'txt' }, h('div', { class: 'kicker', text: C.topic + ' · Level ' + C.level }), h('h1', { text: C.title }), h('p', { class: 'muted', text: 'Register to begin. All three fields are required.' })),
+    h('div', { class: 'art', html: C.theme.heroScene })));
+  m.append(h('div', { class: 'card', style: 'max-width:560px;margin:0 auto' }, h('h2', { style: 'margin-top:0', text: 'Student Registration' }), form));
+};
+
+/* ---------------- Dashboard ---------------- */
+function readingSummary() {
+  const out = { done: 0, started: 0, scores: [] };
+  C.passages.forEach(p => { const rec = S.data.reading[p.id]; const f = firstDone(rec); const l = lastAttempt(rec);
+    if (f) { out.done++; out.scores.push(f.result.score10); } else if (l) out.started++; });
+  return out;
+}
+function statusPill(st) { return h('span', { class: 'pill ' + (st === 'Completed' ? 'done' : st === 'In progress' ? 'prog' : ''), text: (st === 'Completed' ? '✓ ' : st === 'In progress' ? '◐ ' : '○ ') + st }); }
+views.dashboard = function (m) {
+  const d = S.data;
+  m.append(h('section', { class: 'hero fadein' }, patternSvg(),
+    h('div', { class: 'txt' }, h('div', { class: 'kicker', text: C.topic }), h('h1', { text: C.title }),
+      h('div', { class: 'row' }, h('span', { class: 'pill', text: 'Level ' + C.level }), h('span', { class: 'pill', text: C.passages.length + ' passages' }), h('span', { class: 'pill', text: C.vocabulary.length + ' words' })),
+      h('p', { class: 'muted', style: 'margin-bottom:0', text: 'Welcome, ' + S.session.name + '. Work through the two modules in any order.' })),
+    h('div', { class: 'art', html: C.theme.heroScene })));
+  const grid = h('div', { class: 'grid2', style: 'margin-top:1.2rem' });
+  /* Vocabulary card */
+  const vc = lastAttempt(d.vocabCheck), vcDone = firstDone(d.vocabCheck);
+  const vst = vcDone ? 'Completed' : vc ? 'In progress' : 'Not started';
+  const gameLines = ['quiz', 'matching', 'sentence', 'hangman'].map(g => { const hs = d.games[g].history; const last = hs.length ? hs[hs.length - 1] : null;
+    return h('li', null, GAME_NAMES[g] + ': ', last ? (fmt(last.score10) + '/10' + (last.status === 'ended' ? ' (incomplete)' : '')) : 'not played'); });
+  grid.append(h('article', { class: 'card' }, icon(C.theme.gameSkin.icons.vocab, 'corner'),
+    h('div', { class: 'kicker', text: '01' }), h('h2', { style: 'margin-top:.1em', text: 'Vocabulary' }),
+    h('p', null, C.vocabulary.length + ' words · ' + C.vocabCheck.questions.length + '-question Vocabulary Check (untimed)'),
+    h('div', { class: 'row' }, statusPill(vst), vcDone ? h('span', { class: 'pill', text: 'Vocabulary Check: ' + fmt(vcDone.result.score10) + '/10' }) : null),
+    h('p', { class: 'muted', style: 'margin-bottom:.2rem', text: 'Latest practice game scores (not part of any grade):' }), h('ul', { style: 'margin-top:0' }, gameLines),
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', text: 'Open Vocabulary', onclick: () => go('vocabHome') }),
+      vcDone ? h('button', { class: 'btn', type: 'button', text: 'View Results', onclick: () => go('vresults', { aid: vcDone.id }) }) : null,
+      vcDone ? h('button', { class: 'btn', type: 'button', text: 'View Explanation', onclick: () => go('vexplain', { aid: vcDone.id }) }) : null)));
+  /* Reading card */
+  const rs = readingSummary();
+  const rst = rs.done === C.passages.length ? 'Completed' : (rs.done || rs.started) ? 'In progress' : 'Not started';
+  const plist = h('div', { style: 'display:grid;gap:.6rem;margin:.6rem 0' });
+  C.passages.forEach(p => {
+    const rec = d.reading[p.id], l = lastAttempt(rec), f = firstDone(rec);
+    const st = f ? 'Completed' : (l && l.status === 'active') ? 'In progress' : 'Not started';
+    plist.append(h('div', { class: 'card', style: 'padding:.7rem .8rem;box-shadow:none;border-left:5px solid var(--accent-1);' + (scopeVars(p.id) || ''), 'data-scope': p.id },
+      h('div', { class: 'row', style: 'flex-wrap:nowrap' }, icon(titleIllo(p.id), 'ico'), h('div', { style: 'min-width:0' }, h('b', { text: 'Passage ' + p.number + ': ' + p.title }), h('div', { class: 'muted', style: 'font-size:15px', text: p.range + ' · ' + p.allQ.length + ' questions · ' + Math.round(p.durationSeconds / 60) + ' minutes' }))),
+      h('div', { class: 'row', style: 'margin-top:.4rem' }, statusPill(st), f ? h('span', { class: 'pill', text: 'Score: ' + fmt(f.result.score10) + '/10' }) : null,
+        (l && l.status === 'active') ? h('button', { class: 'btn small primary', type: 'button', text: 'Resume', onclick: () => go('test', { pid: p.id }) }) : null,
+        !l ? h('button', { class: 'btn small primary', type: 'button', text: 'Start', onclick: () => go('pretest', { pid: p.id }) }) : null,
+        f ? h('button', { class: 'btn small', type: 'button', text: 'View Results', onclick: () => go('rresults', { pid: p.id, aid: f.id }) }) : null,
+        f ? h('button', { class: 'btn small', type: 'button', text: 'View Explanation', onclick: () => go('rexplain', { pid: p.id, aid: f.id }) }) : null)));
+  });
+  grid.append(h('article', { class: 'card' }, icon(C.theme.gameSkin.icons.reading, 'corner'),
+    h('div', { class: 'kicker', text: '02' }), h('h2', { style: 'margin-top:.1em', text: 'Reading Practice' }),
+    h('p', null, C.passages.reduce((a, p) => a + p.allQ.length, 0) + ' questions in ' + C.passages.length + ' timed passages. Each passage has its own timer and result.'),
+    h('div', { class: 'row' }, statusPill(rst), h('span', { class: 'pill', text: rs.done + ' of ' + C.passages.length + ' passages completed' })), plist));
+  m.append(grid);
+  /* Overall */
+  const ov = h('section', { class: 'card', style: 'margin-top:1rem' }, h('h2', { style: 'margin-top:0', text: 'Overall Practice Score' }));
+  if (vcDone && rs.done === C.passages.length) {
+    const rAvg = rs.scores.reduce((a, b) => a + b, 0) / rs.scores.length;
+    const overall = (vcDone.result.score10 + rAvg) / 2;
+    ov.append(h('div', { class: 'score-big', text: fmt(overall) + '/10' }),
+      h('p', null, 'Vocabulary Check: ' + fmt(vcDone.result.score10) + '/10 · Reading (average of ' + rs.scores.length + ' passages: ' + rs.scores.map(fmt).join(', ') + '): ' + fmt(rAvg) + '/10'),
+      h('p', { class: 'muted', text: 'Formula: Overall = (Vocabulary Check score + average Reading score) ÷ 2. Practice game scores are not included.' }));
+  } else ov.append(h('p', { class: 'muted', text: 'Available after you complete the Vocabulary Check and all ' + C.passages.length + ' reading passages. Formula: (Vocabulary Check score + average Reading score) ÷ 2. Practice game scores are never included.' }));
+  m.append(ov);
+  /* Account */
+  m.append(divider());
+  m.append(h('section', { class: 'card no-print' }, h('h2', { style: 'margin-top:0', text: 'Student details' }),
+    h('dl', { class: 'idpanel' }, h('dt', { text: 'Full Name' }), h('dd', { text: S.session.name }), h('dt', { text: 'Student ID' }), h('dd', { text: S.session.id }), h('dt', { text: 'Group' }), h('dd', { text: S.session.group })),
+    h('div', { class: 'row', style: 'margin-top:.8rem' },
+      h('button', { class: 'btn', type: 'button', text: 'Edit Details', onclick: editDetails }),
+      h('button', { class: 'btn', type: 'button', text: 'Switch Student', onclick: switchStudent }),
+      h('button', { class: 'btn danger', type: 'button', text: 'Clear Local Data', onclick: clearData })),
+    h('p', { class: 'muted', style: 'font-size:15px', text: 'On a shared device, choose Clear Local Data after reviewing your results. This app has no passwords and does not verify identity.' })));
+};
+function editDetails() {
+  if (activeReading() || activeVocab()) { modal({ title: 'Details locked', body: h('p', { text: 'Your details cannot be changed while a test is in progress. Submit or finish the active test first.' }) }); return; }
+  const n = h('input', { id: 'e-name', value: S.session.name, maxlength: '80' }), g = h('input', { id: 'e-group', value: S.session.group, maxlength: '30' }), e = h('div', { class: 'err', 'aria-live': 'polite' });
+  modal({ title: 'Edit Details', body: [h('div', { class: 'field' }, h('label', { for: 'e-name', text: 'Full Name' }), n), h('div', { class: 'field' }, h('label', { for: 'e-group', text: 'Group' }), g), e,
+    h('p', { class: 'muted', style: 'font-size:15px', text: 'Completed results keep the details recorded when the attempt started. To use a different Student ID, choose Switch Student.' })],
+    actions: [{ label: 'Cancel' }, { label: 'Save', primary: true, onClick: () => {
+      const nv = n.value.normalize('NFC').trim().replace(/\s+/g, ' '), gv = g.value.normalize('NFC').trim().replace(/\s+/g, ' ');
+      if (nv.length < 2 || !/\p{L}/u.test(nv) || gv.length < 1) { e.textContent = 'Please enter a full name (letters required) and a group.'; return false; }
+      S.session.name = nv; S.session.group = gv; store.set(NS + '|session', S.session); S.data.identity = Object.assign({}, S.session); save(); render();
+    } }] });
+}
+function switchStudent() {
+  if (activeReading()) { modal({ title: 'Test in progress', body: h('p', { text: 'A reading test is in progress. Submit it before switching student. Its timer keeps running.' }) }); return; }
+  confirmBox('Switch Student', 'Sign out of this browser session? Your saved work stays on this device and reopens when you register again with the same Student ID.', 'Switch Student', () => { store.del(NS + '|session'); S.session = null; S.data = null; go('register'); });
+}
+function clearData() {
+  confirmBox('Clear Local Data', 'Delete all saved answers, results, notes and game history for Student ID ' + S.session.id + ' from this browser? This cannot be undone.', 'Delete my data', () => {
+    store.del(studentKey(S.session.id)); store.del(NS + '|session'); S.session = null; S.data = null; go('register'); toast('Local data cleared.');
+  }, true);
+}
+
+/* ---------------- Vocabulary home ---------------- */
+const GAME_NAMES = { quiz: 'Quiz Challenge', matching: 'Matching', sentence: 'Sentence Completion', hangman: 'Hangman' };
+views.vocabHome = function (m) {
+  m.append(h('div', { class: 'row no-print' }, h('button', { class: 'btn ghost small', type: 'button', text: '← Back to Dashboard', onclick: () => go('dashboard') })));
+  m.append(h('h1', { text: 'Vocabulary' }));
+  m.append(h('p', { class: 'muted', text: 'Study the words, practise with games as often as you like, then take the scored Vocabulary Check.' }));
+  const vc = lastAttempt(S.data.vocabCheck), vd = firstDone(S.data.vocabCheck);
+  const grid = h('div', { class: 'grid4' });
+  grid.append(h('article', { class: 'card' }, icon(C.theme.gameSkin.icons.vocab, 'corner'), h('h2', { style: 'margin-top:0', text: 'Study Vocabulary' }),
+    h('p', null, C.vocabulary.length + ' words with English definitions, Vietnamese meanings and IPA pronunciation.'),
+    h('button', { class: 'btn primary', type: 'button', text: 'Study Vocabulary', onclick: () => go('study') })));
+  const played = ['quiz', 'matching', 'sentence', 'hangman'].filter(g => S.data.games[g].history.length).length;
+  grid.append(h('article', { class: 'card' }, icon(C.theme.gameSkin.icons.quiz, 'corner'), h('h2', { style: 'margin-top:0', text: 'Practice Games' }),
+    h('p', null, 'Four games with fresh random rounds. ' + played + ' of 4 games played. Game scores are for practice only.'),
+    h('button', { class: 'btn primary', type: 'button', text: 'Practice Games', onclick: () => go('games') })));
+  grid.append(h('article', { class: 'card' }, icon(C.theme.gameSkin.badge, 'corner'), h('h2', { style: 'margin-top:0', text: 'Vocabulary Check' }),
+    h('p', null, C.vocabCheck.questions.length + ' questions · untimed · scored /10 · ' + (C.retakePolicy.allowAssessmentRetakes ? 'retakes allowed' : 'one attempt')),
+    h('div', { class: 'row' }, statusPill(vd ? 'Completed' : vc ? 'In progress' : 'Not started'), vd ? h('span', { class: 'pill', text: fmt(vd.result.score10) + '/10' }) : null),
+    h('div', { class: 'row', style: 'margin-top:.6rem' },
+      !vd ? h('button', { class: 'btn primary', type: 'button', text: vc ? 'Resume Check' : 'Start Check', onclick: () => startVocab() }) : null,
+      vd ? h('button', { class: 'btn', type: 'button', text: 'View Results', onclick: () => go('vresults', { aid: vd.id }) }) : null,
+      vd ? h('button', { class: 'btn', type: 'button', text: 'View Explanation', onclick: () => go('vexplain', { aid: vd.id }) }) : null,
+      vd && C.retakePolicy.allowAssessmentRetakes ? h('button', { class: 'btn', type: 'button', text: 'Retake', onclick: () => confirmBox('Retake Vocabulary Check', 'Start a new attempt? Your first result is kept and labelled separately.', 'Start retake', () => startVocab(true)) }) : null)));
+  m.append(grid);
+};
+
+/* ---------------- Study Vocabulary ---------------- */
+let voices = [];
+function loadVoices() {
+  if (!('speechSynthesis' in window)) { voices = []; return; }
+  const all = speechSynthesis.getVoices() || [];
+  voices = all.filter(v => v.localService && /^en([-_]|$)/i.test(v.lang));
+}
+function bestVoice() {
+  const want = C.pronunciation.locale.toLowerCase().replace('_', '-');
+  return voices.find(v => v.lang.toLowerCase().replace('_', '-') === want) || voices.find(v => /^en/i.test(v.lang)) || null;
+}
+function speak(word) {
+  const v = bestVoice(); if (!v) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(word); u.voice = v; u.lang = v.lang; u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+function listenBtn(entry) {
+  if (!entry.listen) return h('span', { class: 'muted', style: 'font-size:14px;display:block', text: 'Listen not available for this word.', title: entry.listenNote || '' });
+  const v = bestVoice();
+  if (!v) return h('button', { class: 'btn small ghost', type: 'button', disabled: true, title: 'No local English voice is installed on this device. Use the IPA instead.', 'aria-label': 'Listen unavailable: no local English voice on this device' }, '🔈 Listen');
+  return h('button', { class: 'btn small ghost', type: 'button', 'aria-label': 'Listen to ' + entry.word, onclick: () => speak(entry.word) }, '🔈 Listen');
+}
+const studyState = { q: '', pos: 'all', hideVi: false, hideDef: false, open: {} };
+views.study = function (m) {
+  m.append(h('div', { class: 'row no-print' }, h('button', { class: 'btn ghost small', type: 'button', text: '← Back to Vocabulary', onclick: () => go('vocabHome') }), h('button', { class: 'btn ghost small', type: 'button', text: 'Back to Dashboard', onclick: () => go('dashboard') })));
+  m.append(h('h1', { text: 'Study Vocabulary' }));
+  m.append(h('p', { class: 'muted', text: 'Pronunciation: ' + C.pronunciation.label + '. Open a row to see an example sentence.' }));
+  const posSet = Array.from(new Set(C.vocabulary.map(v => v.pos)));
+  const search = h('input', { id: 'vs', type: 'search', value: studyState.q, placeholder: 'Word, definition or Vietnamese' });
+  const sel = h('select', { id: 'vp', class: 'sel' }, h('option', { value: 'all', text: 'All' }), posSet.map(p => h('option', { value: p, text: p[0].toUpperCase() + p.slice(1) })));
+  sel.value = studyState.pos;
+  const count = h('p', { 'aria-live': 'polite', style: 'font-weight:650' });
+  const tbody = h('tbody');
+  const voiceNote = h('p', { class: 'muted', style: 'font-size:15px' });
+  function draw() {
+    const q = norm(studyState.q);
+    const list = C.vocabulary.filter(v => (studyState.pos === 'all' || v.pos === studyState.pos) && (!q || norm(v.word).includes(q) || norm(v.def).includes(q) || norm(v.vi).includes(q)));
+    count.textContent = 'Showing ' + list.length + ' of ' + C.vocabulary.length + ' words';
+    tbody.innerHTML = '';
+    if (!list.length) tbody.append(h('tr', { class: 'main' }, h('td', { colspan: '4', class: 'empty' }, icon(C.theme.titleIllustration), 'No words match. Try another search or choose Reset Filters.')));
+    list.forEach(v => {
+      const open = !!studyState.open[v.id];
+      const tog = h('button', { class: 'btn small ghost', type: 'button', 'aria-expanded': String(open), text: open ? 'Hide example' : 'Example', onclick: () => { studyState.open[v.id] = !open; draw(); } });
+      tbody.append(h('tr', { class: 'main' },
+        h('td', { 'data-label': 'Vocabulary (POS)' }, h('b', { text: v.word }), ' (' + v.posLabel + ')', h('div', { style: 'margin-top:.3rem' }, tog)),
+        h('td', { 'data-label': 'Definition', class: studyState.hideDef ? 'hidecell' : null, text: v.def }),
+        h('td', { 'data-label': 'Vietnamese', lang: 'vi', class: studyState.hideVi ? 'hidecell' : null, text: v.vi }),
+        h('td', { 'data-label': 'Pronunciation' }, h('span', { class: 'ipa', text: v.ipa }), h('div', { style: 'margin-top:.3rem' }, listenBtn(v)))));
+      if (open) tbody.append(h('tr', { class: 'detail' }, h('td', { colspan: '4' }, h('b', { text: 'Example: ' }), v.example, h('span', { class: 'muted', text: '  · From: ' + v.source }))));
+    });
+    voiceNote.textContent = bestVoice() ? 'Listen uses a voice installed on this device (' + bestVoice().name + '). Nothing is sent online.' : 'Listen is unavailable: no local English voice is installed in this browser. Use the IPA transcription.';
+  }
+  search.addEventListener('input', () => { studyState.q = search.value; draw(); });
+  sel.addEventListener('change', () => { studyState.pos = sel.value; draw(); });
+  const tDef = h('button', { class: 'btn small', type: 'button', 'aria-pressed': String(studyState.hideDef), text: studyState.hideDef ? 'Show Definition' : 'Hide Definition', onclick: () => { studyState.hideDef = !studyState.hideDef; render(); } });
+  const tVi = h('button', { class: 'btn small', type: 'button', 'aria-pressed': String(studyState.hideVi), text: studyState.hideVi ? 'Show Vietnamese' : 'Hide Vietnamese', onclick: () => { studyState.hideVi = !studyState.hideVi; render(); } });
+  m.append(h('div', { class: 'toolbar' },
+    h('div', { class: 'field' }, h('label', { for: 'vs', text: 'Search' }), search),
+    h('div', { class: 'field' }, h('label', { for: 'vp', text: 'Part of speech' }), sel),
+    h('button', { class: 'btn small ghost', type: 'button', text: 'Reset Filters', onclick: () => { studyState.q = ''; studyState.pos = 'all'; render(); } }), tDef, tVi));
+  m.append(count);
+  m.append(h('table', { class: 'vt' }, h('caption', { class: 'sr-only', text: 'Unit vocabulary' }), h('thead', null, h('tr', null, h('th', { scope: 'col', text: 'Vocabulary (POS)' }), h('th', { scope: 'col', text: 'Definition' }), h('th', { scope: 'col', text: 'Vietnamese' }), h('th', { scope: 'col', text: 'Pronunciation' }))), tbody));
+  m.append(voiceNote);
+  draw();
+};
+
+/* ---------------- Games: shared ---------------- */
+function eligible(game) {
+  const cfg = C.games[game];
+  if (Array.isArray(cfg.eligible)) return cfg.eligible.filter(id => vocabById[id] && (game !== 'hangman' || hangmanOK(vocabById[id])));
+  if (game === 'sentence') return C.vocabulary.filter(v => C.games.sentence.items[v.id] && C.games.sentence.items[v.id].length).map(v => v.id);
+  return C.vocabulary.map(v => v.id);
+}
+function hangmanOK(v) { const letters = v.word.replace(/[^A-Za-z]/g, ''); return /^[A-Za-z][A-Za-z '\-]*$/.test(v.word) && letters.length >= 4 && letters.length <= 14; }
+function drawIds(game, size) {
+  const g = S.data.games[game]; const el = eligible(game);
+  g.cycle = (g.cycle || []).filter(id => el.indexOf(id) >= 0);
+  const out = [];
+  while (out.length < size) {
+    if (!g.cycle.length) { g.cycle = shuffle(el.filter(id => out.indexOf(id) < 0)); if (!g.cycle.length) break; }
+    const id = g.cycle.shift(); if (out.indexOf(id) < 0) out.push(id);
+  }
+  let seq = shuffle(out);
+  for (let t = 0; t < 10 && seq.length > 1 && seq.join() === (g.lastSeq || []).join(); t++) seq = shuffle(out);
+  return seq;
+}
+function newRound(game, opts) {
+  const size = Math.min(C.games[game].roundSize, eligible(game).length);
+  const ids = drawIds(game, size);
+  const r = { roundId: uid('r'), game: game, createdAt: Date.now(), status: 'active', idx: 0, identity: Object.assign({}, S.session), items: [] };
+  if (game === 'quiz') r.items = ids.map(id => quizItem(id));
+  if (game === 'matching') { r.mode = (opts && opts.mode) || 'def'; r.ids = ids; r.left = shuffle(ids); r.right = shuffle(ids); r.matched = []; r.failed = []; r.mistakes = 0; r.log = []; }
+  if (game === 'sentence') r.items = ids.map(id => ({ id: id, v: randInt(C.games.sentence.items[id].length), response: null, correct: null, hint: false, revealed: false }));
+  if (game === 'hangman') r.items = ids.map(id => ({ id: id, guessed: [], wrong: 0, status: 'playing', hint: false }));
+  S.data.games[game].current = r; S.data.games[game].lastSeq = ids; save();
+  return r;
+}
+function quizItem(id) {
+  const t = vocabById[id];
+  const modes = C.games.quiz.modes;
+  const mode = modes[randInt(modes.length)];
+  const others = C.vocabulary.filter(v => v.id !== id);
+  const same = shuffle(others.filter(v => v.pos === t.pos)), diff = shuffle(others.filter(v => v.pos !== t.pos));
+  const dis = same.concat(diff).slice(0, 3).map(v => v.id);
+  return { id: id, mode: mode, options: shuffle([id].concat(dis)), response: null, correct: null };
+}
+function roundStats(r) {
+  const s = { earned: 0, available: 0, correct: 0, incorrect: 0, unanswered: 0, hints: 0 };
+  if (r.game === 'matching') {
+    s.available = r.ids.length; s.earned = r.matched.filter(id => r.failed.indexOf(id) < 0).length;
+    s.correct = s.earned; s.completedMatches = r.matched.length; s.mistakes = r.mistakes; s.unanswered = r.ids.length - r.matched.length; s.incorrect = r.matched.length - s.earned;
+    return s;
+  }
+  s.available = r.items.length;
+  r.items.forEach(it => {
+    if (r.game === 'hangman') { if (it.hint) s.hints++; if (it.status === 'won') { s.correct++; s.earned++; } else if (it.status === 'playing') s.unanswered++; else s.incorrect++; }
+    else { if (it.hint) s.hints++; if (it.correct === true) { s.correct++; s.earned++; } else if (it.correct === false) s.incorrect++; else s.unanswered++; }
+  });
+  if (r.game === 'hangman') { s.solved = s.correct; s.lost = s.incorrect; s.revealed = r.items.filter(i => i.status === 'revealed').length; }
+  return s;
+}
+function finishRound(game, ended) {
+  const g = S.data.games[game]; const r = g.current; if (!r) return;
+  r.status = ended ? 'ended' : 'complete'; r.completedAt = Date.now(); r.elapsedMs = r.completedAt - r.createdAt;
+  const st = roundStats(r); r.stats = st; r.score10 = score10(st.earned, st.available);
+  g.history.push(r); if (g.history.length > 25) g.history.shift();
+  g.current = null; save();
+  go('gameResults', { game: game, rid: r.roundId });
+}
+function bestScore(game) { const hs = S.data.games[game].history.filter(r => r.status === 'complete'); return hs.length ? Math.max.apply(null, hs.map(r => r.score10)) : null; }
+function entryBlock(v, extra) {
+  return h('dl', { class: 'entry' }, h('dt', { text: 'Word' }), h('dd', null, h('b', { text: v.word }), ' (' + v.posLabel + ')'),
+    h('dt', { text: 'Definition' }), h('dd', { text: v.def }), h('dt', { text: 'Vietnamese' }), h('dd', { lang: 'vi', text: v.vi }),
+    h('dt', { text: 'IPA' }), h('dd', { class: 'ipa', text: v.ipa }), extra ? [h('dt', { text: extra[0] }), h('dd', { text: extra[1] })] : null);
+}
+views.games = function (m) {
+  m.append(h('div', { class: 'row no-print' }, h('button', { class: 'btn ghost small', type: 'button', text: '← Back to Vocabulary', onclick: () => go('vocabHome') })));
+  m.append(h('h1', { text: 'Practice Games' }));
+  m.append(h('p', { class: 'muted', text: 'Untimed and repeatable. Each Play gives a new random round from the whole word bank. Game scores do not count towards any result.' }));
+  const info = {
+    quiz: 'Choose the correct word, English definition or Vietnamese meaning. One try per question.',
+    matching: 'Select a word, then select its matching meaning. Points for pairs matched on the first try.',
+    sentence: C.games.sentence.instruction,
+    hangman: 'Guess the word letter by letter from its English definition. Six wrong letters allowed.'
+  };
+  const grid = h('div', { class: 'grid2' });
+  ['quiz', 'matching', 'sentence', 'hangman'].forEach(game => {
+    const el = eligible(game), size = Math.min(C.games[game].roundSize, el.length);
+    const g = S.data.games[game], cur = g.current, best = bestScore(game);
+    let modeSel = null;
+    if (game === 'matching' && C.games.matching.allowVietnameseMode) {
+      modeSel = h('select', { class: 'sel', id: 'mm' }, h('option', { value: 'def', text: 'English definitions' }), h('option', { value: 'vi', text: 'Vietnamese meanings' }));
+    }
+    const play = () => {
+      const start = () => { newRound(game, { mode: modeSel ? modeSel.value : 'def' }); go('game', { game: game }); };
+      if (cur) confirmBox('Start a new round?', 'Your unfinished round will be discarded. Choose Resume instead to continue it.', 'Start new round', start, true); else start();
+    };
+    grid.append(h('article', { class: 'card gcard' },
+      h('div', { class: 'head' }, icon(C.theme.gameSkin.icons[game], null), h('h2', { style: 'margin:0', text: GAME_NAMES[game] })),
+      h('p', { style: 'margin:0', text: info[game] }),
+      h('p', { class: 'muted', style: 'margin:0', text: size ? ('Round length: ' + size + (game === 'matching' ? ' pairs' : game === 'hangman' ? ' words' : ' questions') + ' (from ' + el.length + ' eligible words)') : 'Not available: no suitable words in this unit.' }),
+      h('p', { class: 'muted', style: 'margin:0', text: 'Rounds completed: ' + g.history.filter(r => r.status === 'complete').length + (best != null ? ' · Best: ' + fmt(best) + '/10' : '') }),
+      modeSel ? h('div', { class: 'field', style: 'margin:0' }, h('label', { for: 'mm', text: 'Match words to' }), modeSel) : null,
+      h('div', { class: 'row' }, cur ? h('button', { class: 'btn primary', type: 'button', text: 'Resume', onclick: () => go('game', { game: game }) }) : null,
+        h('button', { class: 'btn' + (cur ? '' : ' primary'), type: 'button', text: cur ? 'New Round' : 'Play', disabled: !size, onclick: play }),
+        g.history.length ? h('button', { class: 'btn ghost', type: 'button', text: 'Last Result', onclick: () => go('gameResults', { game: game, rid: g.history[g.history.length - 1].roundId }) }) : null)));
+  });
+  m.append(grid);
+};
+views.game = function (m, p) {
+  const game = p.game, r = S.data.games[game].current;
+  if (!r) { go('games'); return; }
+  const st = roundStats(r);
+  const total = game === 'matching' ? r.ids.length : r.items.length;
+  const pos = game === 'matching' ? r.matched.length : Math.min(r.idx + 1, total);
+  m.append(h('div', { class: 'gamebox' },
+    h('div', { class: 'row no-print', style: 'justify-content:space-between' },
+      h('button', { class: 'btn ghost small', type: 'button', text: '← Back to Games', onclick: () => tryLeave(() => go('games')) }),
+      h('button', { class: 'btn ghost small', type: 'button', text: 'End Round', onclick: () => confirmBox('End this round?', 'The round will be saved as incomplete and will not count as a best score.', 'End Round', () => finishRound(game, true)) })),
+    h('h1', { style: 'margin-bottom:.2rem', text: GAME_NAMES[game] }),
+    h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { text: game === 'matching' ? ('Matched ' + r.matched.length + ' of ' + total) : ('Item ' + pos + ' of ' + total) }), h('span', { style: 'font-weight:750', text: 'Score: ' + st.earned + (game === 'matching' ? ' · Mistakes: ' + r.mistakes : '') })),
+    h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(game === 'matching' ? r.matched.length : r.idx) }, h('i', { style: 'width:' + (100 * (game === 'matching' ? r.matched.length : r.idx) / total) + '%' })),
+    h('div', { id: 'gbody' })));
+  const body = m.querySelector('#gbody');
+  ({ quiz: gQuiz, matching: gMatch, sentence: gSentence, hangman: gHang })[game](body, r);
+};
+function nextOrFinish(game, r, body) {
+  const last = r.idx >= r.items.length - 1;
+  return h('button', { class: 'btn primary', type: 'button', id: 'nextbtn', text: last ? 'See Results' : (game === 'hangman' ? 'Next Word' : 'Next'), onclick: () => { if (last) finishRound(game, false); else { r.idx++; save(); render(); } } });
+}
+/* Game 1: Quiz */
+function gQuiz(body, r) {
+  const it = r.items[r.idx], t = vocabById[it.id];
+  const prompts = { def2word: ['Which word matches this definition?', t.def], word2def: ['What does this word mean?', t.word + ' (' + t.posLabel + ')'], word2vi: ['Choose the Vietnamese meaning of this word.', t.word + ' (' + t.posLabel + ')'], vi2word: ['Which English word has this Vietnamese meaning?', t.vi] };
+  const label = id => { const v = vocabById[id]; return it.mode === 'word2def' ? v.def : it.mode === 'word2vi' ? v.vi : v.word + ' (' + v.posLabel + ')'; };
+  body.append(h('div', { class: 'card', style: 'margin-top:1rem' }, h('p', { style: 'font-weight:700;margin:0', text: prompts[it.mode][0] }), h('p', { style: 'font-size:calc(var(--fs) + 4px);font-weight:750;margin:.4rem 0 0', lang: it.mode === 'vi2word' ? 'vi' : null, text: prompts[it.mode][1] })));
+  const list = h('div', { class: 'optlist', role: 'group', 'aria-label': 'Answer options' });
+  it.options.forEach((id, i) => {
+    let cls = 'opt';
+    if (it.response != null) { if (id === it.id) cls += ' ok'; else if (id === it.response) cls += ' bad'; }
+    list.append(h('button', { class: cls, type: 'button', disabled: it.response != null, lang: it.mode === 'word2vi' ? 'vi' : null, onclick: () => { if (it.response != null) return; it.response = id; it.correct = id === it.id; save(); render(); setTimeout(() => { const n = document.getElementById('nextbtn'); if (n) n.focus(); }, 0); } },
+      h('span', { class: 'lt', text: LETTERS[i] }), h('span', { text: label(id) }), it.response != null && id === it.id ? h('span', { text: ' ✓ correct answer' }) : null, it.response === id && id !== it.id ? h('span', { text: ' ✗ your choice' }) : null));
+  });
+  body.append(list);
+  if (it.response != null) {
+    body.append(h('div', { class: 'feedback ' + (it.correct ? 'ok' : 'bad'), role: 'status' }, h('div', { class: 'verdict', text: it.correct ? '✓ Correct' : '✗ Incorrect' }),
+      it.correct ? null : h('p', { style: 'margin:.3rem 0', text: 'The correct answer is "' + label(it.id) + '".' }),
+      entryBlock(t, ['Example', t.example])), nextOrFinish('quiz', r));
+  }
+}
+/* Game 2: Matching */
+function gMatch(body, r) {
+  const rightLabel = id => r.mode === 'vi' ? vocabById[id].vi : vocabById[id].def;
+  const fb = h('div', { id: 'mfb', role: 'status', 'aria-live': 'polite' });
+  body.append(h('p', { style: 'margin-top:1rem', text: 'Select a word on the left, then its ' + (r.mode === 'vi' ? 'Vietnamese meaning' : 'English definition') + ' on the right (or the other way round).' }));
+  const L = h('div', { role: 'group', 'aria-label': 'Words' }, h('h3', { text: 'Vocabulary (POS)' })), R = h('div', { role: 'group', 'aria-label': r.mode === 'vi' ? 'Vietnamese meanings' : 'Definitions' }, h('h3', { text: r.mode === 'vi' ? 'Vietnamese' : 'Definition' }));
+  const tryPair = () => {
+    if (!r.selL || !r.selR) return;
+    const a = r.selL, b = r.selR; r.selL = null; r.selR = null;
+    if (a === b) { r.matched.push(a); r.log.push({ l: a, r: b, ok: true }); r.lastOk = a; r.lastWrong = null; }
+    else { r.mistakes++; [a, b].forEach(id => { if (r.failed.indexOf(id) < 0) r.failed.push(id); }); r.log.push({ l: a, r: b, ok: false }); r.lastWrong = [a, b]; r.lastOk = null; }
+    save(); render();
+    if (r.matched.length === r.ids.length) setTimeout(() => { const n = document.getElementById('nextbtn'); if (n) n.focus(); }, 0);
+  };
+  r.left.forEach(id => {
+    const v = vocabById[id], done = r.matched.indexOf(id) >= 0, wrong = r.lastWrong && r.lastWrong[0] === id && !done;
+    L.append(h('button', { class: 'mcard' + (done ? ' done' : '') + (r.selL === id ? ' sel' : '') + (wrong ? ' wrong' : ''), type: 'button', disabled: done, 'aria-pressed': String(r.selL === id), 'aria-label': v.word + ' (' + v.posLabel + ')' + (done ? ', matched' : r.selL === id ? ', selected' : ''), onclick: () => { r.selL = id; r.lastWrong = null; save(); if (r.selR) tryPair(); else render(); } }, h('b', { text: v.word }), ' (' + v.posLabel + ')'));
+  });
+  r.right.forEach(id => {
+    const done = r.matched.indexOf(id) >= 0, wrong = r.lastWrong && r.lastWrong[1] === id && !done;
+    R.append(h('button', { class: 'mcard' + (done ? ' done' : '') + (r.selR === id ? ' sel' : '') + (wrong ? ' wrong' : ''), type: 'button', disabled: done, lang: r.mode === 'vi' ? 'vi' : null, 'aria-pressed': String(r.selR === id), onclick: () => { r.selR = id; r.lastWrong = null; save(); if (r.selL) tryPair(); else render(); } }, done ? h('span', { class: 'tag', text: vocabById[id].word }) : null, rightLabel(id)));
+  });
+  body.append(h('div', { class: 'match-cols' }, L, R), fb);
+  if (r.lastWrong) fb.append(h('div', { class: 'feedback bad' }, h('div', { class: 'verdict', text: '✗ Not a match' }), h('p', { style: 'margin:.2rem 0 0', text: 'Try again. Each target scores only if it is matched on its first attempt.' })));
+  else if (r.lastOk) fb.append(h('div', { class: 'feedback ok' }, h('div', { class: 'verdict', text: '✓ Correct match' + (r.failed.indexOf(r.lastOk) >= 0 ? ' (not first attempt: no point)' : ' (+1 point)') }), entryBlock(vocabById[r.lastOk], ['Example', vocabById[r.lastOk].example])));
+  if (r.matched.length === r.ids.length) body.append(h('div', { class: 'row', style: 'margin-top:1rem' }, h('button', { class: 'btn primary', type: 'button', id: 'nextbtn', text: 'See Results', onclick: () => finishRound('matching', false) })));
+}
+/* Game 3: Sentence completion */
+function gSentence(body, r) {
+  const it = r.items[r.idx], t = vocabById[it.id], item = C.games.sentence.items[it.id][it.v];
+  const parts = item.s.split('___');
+  const done = it.correct != null;
+  const inp = h('input', { class: 'ansinput', id: 'sc-in', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Missing word', disabled: done, value: it.response || '' });
+  const submit = () => { if (done) return; const v = inp.value; if (!norm(v)) { toast('Type a word first, or choose Show Answer.'); inp.focus(); return; } it.response = v; it.correct = item.accept.map(norm).indexOf(norm(v)) >= 0; save(); render(); setTimeout(() => { const n = document.getElementById('nextbtn'); if (n) n.focus(); }, 0); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  body.append(h('p', { style: 'margin-top:1rem', text: C.games.sentence.instruction }));
+  body.append(h('div', { class: 'sentence' }, parts[0], done ? h('b', { class: 'blankline', text: item.accept[0] }) : inp, parts[1] || ''));
+  if (!done) {
+    body.append(h('div', { class: 'row', style: 'margin-top:.8rem' },
+      h('button', { class: 'btn primary', type: 'button', text: 'Submit', onclick: submit }),
+      h('button', { class: 'btn ghost', type: 'button', text: it.hint ? 'Hint used: starts with "' + item.accept[0][0] + '"' : 'Hint (first letter)', disabled: it.hint, onclick: () => { it.hint = true; save(); render(); } }),
+      h('button', { class: 'btn ghost', type: 'button', text: 'Show Answer (scores 0)', onclick: () => confirmBox('Show the answer?', 'Showing the answer marks this item as incorrect.', 'Show Answer', () => { it.revealed = true; it.correct = false; it.response = it.response || ''; save(); render(); }) }),
+      h('button', { class: 'btn ghost', type: 'button', 'aria-expanded': String(!!r.showBank), text: r.showBank ? 'Hide Word Bank' : 'Show Word Bank', onclick: () => { r.showBank = !r.showBank; if (!r.bank) r.bank = shuffle(C.vocabulary.map(v => v.word)); save(); render(); } })));
+    if (it.hint) body.append(h('p', { class: 'muted', text: 'Hint: the answer starts with "' + item.accept[0][0] + '". (Hint use is recorded.)' }));
+    if (r.showBank) body.append(h('div', { class: 'wordbank', 'aria-label': 'Word bank' }, (r.bank || []).map(w => h('span', { class: 'pill', text: w }))));
+    setTimeout(() => { const i = document.getElementById('sc-in'); if (i && document.activeElement === document.body) i.focus(); }, 0);
+  } else {
+    body.append(h('div', { class: 'feedback ' + (it.correct ? 'ok' : 'bad'), role: 'status' },
+      h('div', { class: 'verdict', text: it.correct ? '✓ Correct' : (it.revealed ? 'Answer shown (0 points)' : '✗ Incorrect') }),
+      !it.correct && !it.revealed ? h('p', { style: 'margin:.2rem 0', text: 'Your answer: "' + it.response + '". Correct: "' + item.accept.join('" or "') + '".' }) : null,
+      h('p', { style: 'margin:.3rem 0' }, h('b', { text: 'Completed sentence: ' }), parts[0] + item.accept[0] + (parts[1] || '')),
+      h('p', { style: 'margin:.3rem 0' }, h('b', { text: 'Context / grammar clue: ' }), item.clue),
+      it.hint ? h('p', { class: 'muted', style: 'margin:.3rem 0', text: 'Hint used for this item.' }) : null,
+      entryBlock(t)), nextOrFinish('sentence', r));
+  }
+}
+/* Game 4: Hangman */
+function gHang(body, r) {
+  const it = r.items[r.idx], t = vocabById[it.id];
+  const max = C.games.hangman.maxWrong, left = max - it.wrong;
+  const letters = t.word.toUpperCase();
+  const playing = it.status === 'playing';
+  const guess = (L) => {
+    if (it.status !== 'playing' || it.guessed.indexOf(L) >= 0) return;
+    it.guessed.push(L);
+    if (letters.indexOf(L) < 0) it.wrong++;
+    const solved = letters.split('').every(ch => !/[A-Z]/.test(ch) || it.guessed.indexOf(ch) >= 0);
+    if (solved) it.status = 'won'; else if (it.wrong >= max) it.status = 'lost';
+    save(); render();
+    if (it.status !== 'playing') setTimeout(() => { const n = document.getElementById('nextbtn'); if (n) n.focus(); }, 0);
+  };
+  S.hangKey = playing ? guess : null;
+  body.append(h('div', { class: 'card', style: 'margin-top:1rem' },
+    h('p', { style: 'margin:0' }, h('b', { text: 'Clue: ' }), t.def), h('p', { style: 'margin:.3rem 0 0' }, h('b', { text: 'Part of speech: ' }), t.pos + ' · ' + letters.replace(/[^A-Z]/g, '').length + ' letters'),
+    it.hint ? h('p', { style: 'margin:.3rem 0 0' }, h('b', { text: 'Vietnamese (hint): ' }), h('span', { lang: 'vi', text: t.vi })) : null));
+  body.append(h('div', { class: 'hm-visual', html: C.theme.gameSkin.hangmanStage(left) }));
+  body.append(h('p', { style: 'text-align:center;font-weight:750;margin:.2rem 0', 'aria-live': 'polite', text: C.theme.gameSkin.hangmanName + ': ' + left + ' of ' + max + ' · Guesses left: ' + left }));
+  const slots = h('div', { class: 'hm-slots', 'aria-label': 'Word: ' + letters.split('').map(ch => (!/[A-Z]/.test(ch) || it.guessed.indexOf(ch) >= 0 || !playing) ? ch : 'blank').join(' ') });
+  letters.split('').forEach(ch => slots.append(h('span', { class: /[A-Z]/.test(ch) ? '' : 'fixed', 'aria-hidden': 'true', text: (!/[A-Z]/.test(ch) || it.guessed.indexOf(ch) >= 0 || !playing) ? ch : ' ' })));
+  body.append(slots);
+  if (playing) {
+    const keys = h('div', { class: 'keys', role: 'group', 'aria-label': 'Letters' });
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(L => { const used = it.guessed.indexOf(L) >= 0, hit = used && letters.indexOf(L) >= 0;
+      keys.append(h('button', { type: 'button', class: used ? (hit ? 'hit' : 'miss') : '', disabled: used, 'aria-label': 'Letter ' + L + (used ? (hit ? ', in the word' : ', not in the word') : ''), text: L, onclick: () => guess(L) })); });
+    body.append(keys);
+    body.append(h('div', { class: 'row', style: 'justify-content:center;margin-top:.8rem' },
+      h('button', { class: 'btn ghost', type: 'button', disabled: it.hint, text: it.hint ? 'Hint shown' : 'Hint (Vietnamese)', onclick: () => { it.hint = true; save(); render(); } }),
+      h('button', { class: 'btn ghost', type: 'button', text: 'Reveal Word (scores 0)', onclick: () => confirmBox('Reveal the word?', 'Revealing the word scores 0 for this word.', 'Reveal Word', () => { it.status = 'revealed'; save(); render(); }) })));
+    body.append(h('p', { class: 'muted', style: 'text-align:center;font-size:15px', text: 'You can also type letters on your keyboard.' }));
+  } else {
+    body.append(h('div', { class: 'feedback ' + (it.status === 'won' ? 'ok' : 'bad'), role: 'status' },
+      h('div', { class: 'verdict', text: it.status === 'won' ? '✓ Solved (+1 point)' : it.status === 'revealed' ? 'Word revealed (0 points)' : '✗ Out of guesses (0 points)' }),
+      entryBlock(t, ['Example', t.example])), h('div', { class: 'row' }, nextOrFinish('hangman', r)));
+  }
+}
+document.addEventListener('keydown', e => {
+  if (S.view !== 'game' || S.params.game !== 'hangman' || !S.hangKey || S.dialogs.length) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[a-zA-Z]$/.test(e.key) && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) { e.preventDefault(); S.hangKey(e.key.toUpperCase()); }
+});
+/* Game results & review */
+function findRound(game, rid) { return S.data.games[game].history.find(r => r.roundId === rid); }
+views.gameResults = function (m, p) {
+  const r = findRound(p.game, p.rid); if (!r) { go('games'); return; }
+  const st = r.stats, best = bestScore(p.game);
+  const stats = [['Raw score', st.earned + ' / ' + st.available], ['Percentage', st.available ? Math.round(100 * st.earned / st.available) + '%' : '—'], ['Items attempted', String(st.available - st.unanswered)]];
+  if (p.game === 'matching') stats.push(['First-try matches', String(st.correct)], ['Matches completed', String(st.completedMatches)], ['Mistakes', String(st.mistakes)]);
+  else if (p.game === 'hangman') stats.push(['Words solved', String(st.solved)], ['Words lost', String(st.lost) + (st.revealed ? ' (' + st.revealed + ' revealed)' : '')], ['Not played', String(st.unanswered)]);
+  else stats.push(['Correct', String(st.correct)], ['Incorrect', String(st.incorrect)], ['Unanswered', String(st.unanswered)]);
+  if (st.hints) stats.push(['Hints used', String(st.hints)]);
+  stats.push(['Elapsed time', dur(r.elapsedMs)], ['Best (completed rounds)', best != null ? fmt(best) + '/10' : '—']);
+  m.append(h('div', { class: 'gamebox' },
+    h('h1', { text: 'Game Results: ' + GAME_NAMES[p.game] }),
+    r.status === 'ended' ? h('p', { class: 'notice', text: 'Incomplete round (ended early). It is not eligible for best score.' }) : null,
+    h('div', { class: 'card' }, h('div', { class: 'badge' }, icon(C.theme.gameSkin.badge), h('div', { class: 'score-big', text: fmt(r.score10) + '/10' })),
+      h('div', { class: 'stats' }, stats.map(s => h('div', { class: 'stat' }, h('span', { class: 'muted', text: s[0] }), h('b', { text: s[1] })))),
+      h('p', { class: 'muted', text: 'Player: ' + r.identity.name + ' · ID ' + r.identity.id + ' · ' + r.identity.group + '. Practice feedback only; not part of any grade.' })),
+    h('div', { class: 'row', style: 'margin-top:1rem' },
+      h('button', { class: 'btn primary', type: 'button', text: 'Review Answers', onclick: () => go('gameReview', p) }),
+      h('button', { class: 'btn', type: 'button', text: 'Play Again', onclick: () => { if (S.data.games[p.game].current) { go('game', { game: p.game }); return; } newRound(p.game, { mode: r.mode }); go('game', { game: p.game }); } }),
+      h('button', { class: 'btn', type: 'button', text: 'Choose Another Game', onclick: () => go('games') }),
+      h('button', { class: 'btn ghost', type: 'button', text: 'Back to Vocabulary', onclick: () => go('vocabHome') }))));
+};
+views.gameReview = function (m, p) {
+  const r = findRound(p.game, p.rid); if (!r) { go('games'); return; }
+  m.append(h('div', { class: 'gamebox' }, h('div', { class: 'row no-print' }, h('button', { class: 'btn ghost small', type: 'button', text: '← Back to Game Results', onclick: () => go('gameResults', p) })), h('h1', { text: 'Review: ' + GAME_NAMES[p.game] })));
+  const box = m.querySelector('.gamebox');
+  const rows = [];
+  if (p.game === 'matching') r.ids.forEach((id, i) => { const ok = r.matched.indexOf(id) >= 0 && r.failed.indexOf(id) < 0; rows.push([id, r.matched.indexOf(id) < 0 ? 'Not matched' : ok ? 'Matched on first try (+1)' : 'Matched after a mistake (0)', ok ? 'c' : r.matched.indexOf(id) < 0 ? 'u' : 'w', null]); });
+  else r.items.forEach((it, i) => {
+    let resp, cls, extra = null;
+    if (p.game === 'quiz') { const lab = x => { const v = vocabById[x]; return it.mode === 'word2def' ? v.def : it.mode === 'word2vi' ? v.vi : v.word; }; resp = it.response == null ? 'Not answered' : 'Your answer: ' + lab(it.response); cls = it.response == null ? 'u' : it.correct ? 'c' : 'w'; }
+    if (p.game === 'sentence') { const item = C.games.sentence.items[it.id][it.v]; resp = it.correct == null ? 'Not answered' : it.revealed ? 'Answer shown' : 'Your answer: ' + it.response; cls = it.correct == null ? 'u' : it.correct ? 'c' : 'w'; extra = ['Sentence', item.s.replace('___', item.accept[0]) + '  — Clue: ' + item.clue]; if (it.hint) resp += ' (hint used)'; }
+    if (p.game === 'hangman') { resp = { won: 'Solved', lost: 'Out of guesses', revealed: 'Revealed', playing: 'Not played' }[it.status] + (it.hint ? ' (hint used)' : '') + (it.guessed.length ? ' · Letters: ' + it.guessed.join(' ') : ''); cls = it.status === 'won' ? 'c' : it.status === 'playing' ? 'u' : 'w'; }
+    rows.push([it.id, resp, cls, extra]);
+  });
+  rows.forEach((row, i) => { const v = vocabById[row[0]];
+    box.append(h('div', { class: 'card', style: 'margin-bottom:.7rem' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', { text: (i + 1) + '. ' + v.word + ' (' + v.posLabel + ')' }), h('span', { class: 'status ' + row[2], text: row[2] === 'c' ? '✓ Correct' : row[2] === 'u' ? '— Unanswered' : '✗ Incorrect' })),
+      h('p', { style: 'margin:.3rem 0', text: row[1] }), entryBlock(v, row[3] || ['Example', v.example]))); });
+};
+
+/* ---------------- Vocabulary Check ---------------- */
+function startVocab(retake) {
+  let a = lastAttempt(S.data.vocabCheck);
+  if (!a || (retake && a.status === 'submitted')) {
+    a = { id: uid('vc'), status: 'active', startedAt: Date.now(), answers: {}, flags: {}, identity: Object.assign({}, S.session), retake: !!retake, n: S.data.vocabCheck.attempts.length + 1 };
+    S.data.vocabCheck.attempts.push(a); save();
+  }
+  if (a.status === 'submitted') go('vresults', { aid: a.id }); else go('vcheck');
+}
+views.vcheck = function (m) {
+  const a = activeVocab(); if (!a) { go('vocabHome'); return; }
+  const qs = C.vocabCheck.questions;
+  m.append(h('div', { class: 'row no-print' }, h('button', { class: 'btn ghost small', type: 'button', text: '← Back to Vocabulary', onclick: () => go('vocabHome') }), h('span', { class: 'muted', text: 'Your answers are saved. You can come back later.' })));
+  m.append(h('h1', { text: C.vocabCheck.title }));
+  m.append(h('p', { class: 'ginst', style: 'font-weight:700', text: C.vocabCheck.instructions }));
+  const navEl = h('div', { class: 'nav', role: 'navigation', 'aria-label': 'Question navigator' });
+  const cnt = h('span', { style: 'font-weight:700' });
+  const updNav = () => { navEl.innerHTML = ''; let n = 0;
+    qs.forEach(q => { const ans = a.answers[q.id] != null; if (ans) n++;
+      navEl.append(h('button', { class: 'chip' + (ans ? ' ans' : '') + (a.flags[q.id] ? ' flg' : ''), type: 'button', 'aria-label': 'Question ' + q.n + (ans ? ', answered' : ', unanswered') + (a.flags[q.id] ? ', flagged' : ''), text: String(q.n), onclick: () => { const el = document.getElementById('vq-' + q.id); el.scrollIntoView({ block: 'center' }); const i = el.querySelector('input'); if (i) i.focus(); } })); });
+    cnt.textContent = n + ' / ' + qs.length + ' answered'; };
+  const list = h('div');
+  qs.forEach(q => {
+    const card = h('div', { class: 'qitem' + (a.flags[q.id] ? ' flagged' : ''), id: 'vq-' + q.id });
+    const parts = q.prompt.split('______');
+    card.append(h('div', null, h('span', { class: 'qnum', text: q.n }), parts[0], h('span', { class: 'blankline', 'aria-hidden': 'true', text: ' ' }), h('span', { class: 'sr-only', text: 'blank' }), parts[1] || ''));
+    const rad = h('div', { class: 'radios', role: 'radiogroup', 'aria-label': 'Question ' + q.n + ' options' });
+    q.options.forEach((o, i) => { const inp = h('input', { type: 'radio', name: q.id, value: String(i) }); if (a.answers[q.id] === i) inp.checked = true;
+      inp.addEventListener('change', () => { a.answers[q.id] = i; save(); updNav(); });
+      rad.append(h('label', null, inp, h('span', null, h('b', { text: LETTERS[i] + ' ' }), o))); });
+    card.append(rad);
+    const fl = h('button', { type: 'button', 'aria-pressed': String(!!a.flags[q.id]), text: a.flags[q.id] ? '⚑ Flagged' : '⚐ Flag for review' });
+    fl.addEventListener('click', () => { a.flags[q.id] = !a.flags[q.id]; save(); fl.setAttribute('aria-pressed', String(a.flags[q.id])); fl.textContent = a.flags[q.id] ? '⚑ Flagged' : '⚐ Flag for review'; card.classList.toggle('flagged', a.flags[q.id]); updNav(); });
+    card.append(h('div', { class: 'qtools' }, fl, h('button', { type: 'button', text: 'Clear answer', onclick: () => { delete a.answers[q.id]; rad.querySelectorAll('input').forEach(i => i.checked = false); save(); updNav(); } })));
+    list.append(card);
+  });
+  m.append(list);
+  m.append(h('div', { class: 'tfoot', style: 'position:sticky;bottom:0;margin:1rem -1rem -3rem;border-radius:0' }, navEl, cnt, h('button', { class: 'btn primary', type: 'button', text: 'Submit', onclick: () => {
+    const un = qs.filter(q => a.answers[q.id] == null).length;
+    confirmBox('Submit Vocabulary Check?', (un ? 'You have ' + un + ' unanswered question' + (un > 1 ? 's' : '') + '. ' : 'All questions are answered. ') + 'You cannot change your answers after submitting.', 'Submit', () => {
+      a.status = 'submitted'; a.submittedAt = Date.now(); a.submitType = 'Manual submission';
+      a.result = gradeVocab(a); save(); go('vresults', { aid: a.id });
+    });
+  } })));
+  updNav();
+};
+function gradeVocab(a) {
+  const items = C.vocabCheck.questions.map(q => { const r = a.answers[q.id]; const st = r == null ? 'unanswered' : r === q.answer ? 'correct' : 'incorrect';
+    return { qid: q.id, n: q.n, status: st, response: r == null ? null : r, points: st === 'correct' ? 1 : 0, max: 1 }; });
+  return summarise(items, a.submittedAt - a.startedAt);
+}
+function summarise(items, timeMs) {
+  const earned = items.reduce((s, i) => s + i.points, 0), available = items.reduce((s, i) => s + i.max, 0);
+  return { items: items, earned: earned, available: available, score10: score10(earned, available), pct: available ? Math.round(100 * earned / available) : null,
+    correct: items.filter(i => i.status === 'correct').length, incorrect: items.filter(i => i.status === 'incorrect').length, unanswered: items.filter(i => i.status === 'unanswered').length, timeMs: timeMs };
+}
+function findVA(aid) { return S.data.vocabCheck.attempts.find(x => x.id === aid); }
+function resultsPage(m, o) {
+  const r = o.att.result, id = o.att.identity;
+  m.append(h('div', { class: 'row no-print' }, h('button', { class: 'btn ghost small', type: 'button', text: '← Back to Dashboard', onclick: () => go('dashboard') })));
+  const wrap = h('div', { 'data-scope': o.scope || null, style: o.scope ? scopeVars(o.scope) : null });
+  wrap.append(h('div', { class: 'row' }, icon(o.illo || C.theme.gameSkin.badge, 'ico', null), h('h1', { style: 'margin:.2rem 0', text: o.heading })));
+  wrap.append(h('p', { class: 'muted', text: C.title + ' · ' + o.section + (o.att.retake ? ' · Retake (attempt ' + o.att.n + ')' : '') }));
+  const card = h('div', { class: 'card' });
+  card.append(h('div', { class: 'badge' }, icon(C.theme.gameSkin.badge), h('div', { class: 'score-big', text: r.score10 == null ? 'Not scored' : fmt(r.score10) + '/10' })));
+  card.append(h('div', { class: 'stats' }, [['Raw score', r.earned + ' / ' + r.available], ['Percentage', r.pct == null ? '—' : r.pct + '%'], ['Correct', r.correct], ['Incorrect', r.incorrect], ['Unanswered', r.unanswered], ['Time used', dur(r.timeMs)], ['Submitted', dt(o.att.submittedAt)], ['Submission type', o.att.submitType], ['Attempt ID', o.att.id]].map(s => h('div', { class: 'stat' }, h('span', { class: 'muted', text: s[0] }), h('b', { text: String(s[1]), style: s[0] === 'Attempt ID' ? 'font-size:14px;word-break:break-all' : null })))));
+  if (o.att.finalizedOnReopen) card.append(h('p', { class: 'notice', text: 'The timer ran out while this page was closed. The test was finalised from your last saved answers when the page was reopened.' }));
+  card.append(h('h2', { text: 'Student' }), h('dl', { class: 'idpanel' }, h('dt', { text: 'Full Name' }), h('dd', { text: id.name }), h('dt', { text: 'Student ID' }), h('dd', { text: id.id }), h('dt', { text: 'Group' }), h('dd', { text: id.group })));
+  card.append(h('h2', { text: 'Question status' }), h('div', { class: 'statusgrid' }, r.items.map(i => h('span', { class: 'sq ' + (i.status === 'correct' ? 'c' : i.status === 'incorrect' ? 'w' : 'u'), title: 'Question ' + i.n + ': ' + i.status, 'aria-label': 'Question ' + i.n + ': ' + i.status, text: i.n + (i.status === 'correct' ? ' ✓' : i.status === 'incorrect' ? ' ✗' : ' —') }))));
+  card.append(h('p', { style: 'font-weight:650;margin-top:1rem', text: store.ok ? 'Practice completed. Results are stored on this device only.' : 'Practice completed. This result is available only in this open page because this device cannot save progress.' }));
+  wrap.append(card);
+  wrap.append(h('div', { class: 'row no-print', style: 'margin-top:1rem' },
+    h('button', { class: 'btn primary', type: 'button', text: 'View Explanation', onclick: o.onExplain }),
+    h('button', { class: 'btn', type: 'button', text: 'Back to Dashboard', onclick: () => go('dashboard') }),
+    h('button', { class: 'btn ghost', type: 'button', text: 'Print Results', onclick: () => window.print() }), o.extra || null));
+  m.append(wrap);
+}
+views.vresults = function (m, p) {
+  const a = findVA(p.aid); if (!a || a.status !== 'submitted') { go('vocabHome'); return; }
+  resultsPage(m, { att: a, heading: 'Vocabulary Results', section: C.vocabCheck.title, onExplain: () => go('vexplain', { aid: a.id }) });
+};
+views.vexplain = function (m, p) {
+  const a = findVA(p.aid); if (!a || a.status !== 'submitted') { go('vocabHome'); return; }
+  const r = a.result;
+  S.xf = S.xf || 'all';
+  m.append(h('div', { class: 'row no-print' }, h('button', { class: 'btn ghost small', type: 'button', text: '← Back to Results', onclick: () => go('vresults', p) }), h('button', { class: 'btn ghost small', type: 'button', text: 'Back to Dashboard', onclick: () => go('dashboard') })));
+  m.append(h('h1', { text: 'Vocabulary Check: Explanation' }));
+  m.append(h('p', { class: 'muted', text: C.title + ' · ' + a.identity.name + ' · ID ' + a.identity.id + ' · ' + a.identity.group + ' · Score ' + fmt(r.score10) + '/10' }));
+  const filt = filterBar(() => render());
+  m.append(filt);
+  const items = r.items.filter(i => S.xf === 'all' || i.status === S.xf);
+  if (!items.length) m.append(h('p', { class: 'empty', text: 'No questions in this filter.' }));
+  items.forEach(it => {
+    const q = C.vocabCheck.questions.find(x => x.id === it.qid), v = vocabById[q.vocabId];
+    const completed = q.prompt.replace('______', q.options[q.answer]);
+    const card = h('article', { class: 'xcard', style: 'margin-bottom:1rem' },
+      h('h3', null, 'Question ' + q.n + ' ', h('span', { class: 'status ' + statusCls(it.status), text: statusText(it.status) + ' · ' + it.points + '/' + it.max + ' point' })),
+      xrow('Question', q.prompt),
+      xrow('Your Answer', it.response == null ? 'Not answered' : LETTERS[it.response] + ' ' + q.options[it.response]),
+      xrow('Correct Answer', LETTERS[q.answer] + ' ' + q.options[q.answer]),
+      xrow('Vocabulary (POS)', v.word + ' (' + v.posLabel + ')'), xrow('Definition', v.def), xrowLang('Vietnamese', v.vi, 'vi'), xrowCls('IPA', v.ipa, 'ipa'),
+      xrow('Completed Sentence', completed), xrow('Context Clue', q.context),
+      xrow('Why the Other Options Do Not Fit', null, h('ul', { style: 'margin:.2rem 0' }, Object.keys(q.why).map(k => h('li', null, h('b', { text: LETTERS[k] + ' ' + q.options[k] + ': ' }), q.why[k])))),
+      it.status === 'unanswered' ? xrow('Note', 'You did not choose an answer for this question.') : null);
+    m.append(card);
+  });
+};
+function statusCls(s) { return s === 'correct' ? 'c' : s === 'incorrect' ? 'w' : 'u'; }
+function statusText(s) { return s === 'correct' ? '✓ Correct' : s === 'incorrect' ? '✗ Incorrect' : '— Unanswered'; }
+function xrow(label, text, node) { return h('div', { class: 'xrow' }, h('span', { class: 'lbl', text: label }), text != null ? h('div', { text: text }) : null, node || null); }
+function xrowLang(label, text, lang) { return h('div', { class: 'xrow' }, h('span', { class: 'lbl', text: label }), h('div', { lang: lang, text: text })); }
+function xrowCls(label, text, cls) { return h('div', { class: 'xrow' }, h('span', { class: 'lbl', text: label }), h('div', { class: cls, text: text })); }
+function filterBar(onChange) {
+  const bar = h('div', { class: 'filters', role: 'group', 'aria-label': 'Filter questions' });
+  [['all', 'All'], ['incorrect', 'Incorrect'], ['unanswered', 'Unanswered'], ['correct', 'Correct']].forEach(f => bar.append(h('button', { class: 'btn small', type: 'button', 'aria-pressed': String(S.xf === f[0]), text: f[1], onclick: () => { S.xf = f[0]; S.xi = 0; onChange(); } })));
+  return bar;
+}
+
+/* ---------------- Reading: passage rendering ---------------- */
+function mergeRanges(rs) {
+  const a = rs.filter(r => r[1] > r[0]).map(r => r.slice()).sort((x, y) => x[0] - y[0]); const out = [];
+  a.forEach(r => { const l = out[out.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else out.push(r); });
+  return out;
+}
+function subtractRange(rs, s, e) {
+  const out = []; rs.forEach(r => { if (r[1] <= s || r[0] >= e) out.push(r); else { if (r[0] < s) out.push([r[0], s]); if (r[1] > e) out.push([e, r[1]]); } }); return out;
+}
+function paraContent(par, hl, notes, ev) {
+  const text = par.text; const cuts = new Set([0, text.length]);
+  (hl || []).forEach(r => { cuts.add(r[0]); cuts.add(r[1]); });
+  (notes || []).forEach(n => { cuts.add(n.s); cuts.add(n.e); });
+  if (ev) { cuts.add(ev.start); cuts.add(ev.end); }
+  const pts = Array.from(cuts).filter(x => x >= 0 && x <= text.length).sort((a, b) => a - b);
+  const frag = document.createDocumentFragment(); let firstEv = true;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const s = pts[i], e = pts[i + 1]; if (e <= s) continue;
+    const seg = text.slice(s, e); const cls = [];
+    if ((hl || []).some(r => r[0] <= s && r[1] >= e)) cls.push('hl');
+    const nt = (notes || []).find(n => n.s <= s && n.e >= e);
+    if (nt) cls.push('note');
+    const isEv = ev && ev.start <= s && ev.end >= e;
+    if (isEv) cls.push('ev');
+    if (!cls.length) { frag.append(document.createTextNode(seg)); continue; }
+    const sp = h('span', { class: cls.join(' '), text: seg });
+    if (nt) { sp.setAttribute('data-note', nt.id); sp.title = 'Note: ' + nt.text; }
+    if (isEv && firstEv) { sp.id = 'ev-start'; sp.tabIndex = -1; sp.setAttribute('aria-label', 'Evidence: ' + ev.quote); firstEv = false; }
+    frag.append(sp);
+  }
+  return frag;
+}
+function renderPassage(p, o) {
+  const box = h('article', { class: 'passage', 'aria-label': 'Reading passage ' + p.number });
+  box.append(h('div', { class: 'row', style: 'flex-wrap:nowrap' }, icon(titleIllo(p.id), 'ico'), h('h2', { text: 'Reading Passage ' + p.number + ': ' + p.title })));
+  p.paragraphs.forEach(par => {
+    const pt = h('div', { class: 'ptext', 'data-pid': par.id });
+    pt.append(paraContent(par, o.hl && o.hl[par.id], o.notes && o.notes.filter(n => n.pid === par.id), o.ev && o.ev.pid === par.id ? o.ev : null));
+    box.append(h('div', { class: 'para', id: 'para-' + par.id }, h('span', { class: 'plabel', text: par.label }), pt));
+  });
+  box.append(h('p', { class: 'credit', text: p.credit }));
+  return box;
+}
+function offsetIn(rootEl, node, off) { const r = document.createRange(); r.setStart(rootEl, 0); r.setEnd(node, off); return r.toString().length; }
+function getPassageSelection(container) {
+  const sel = window.getSelection(); if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+  const range = sel.getRangeAt(0); const out = [];
+  container.querySelectorAll('.ptext').forEach(pt => {
+    if (!range.intersectsNode(pt)) return;
+    const len = pt.textContent.length;
+    const s = pt.contains(range.startContainer) ? offsetIn(pt, range.startContainer, range.startOffset) : 0;
+    const e = pt.contains(range.endContainer) ? offsetIn(pt, range.endContainer, range.endOffset) : len;
+    const ss = Math.max(0, Math.min(s, e)), ee = Math.min(len, Math.max(s, e));
+    if (ee > ss) out.push({ pid: pt.getAttribute('data-pid'), s: ss, e: ee, text: pt.textContent.slice(ss, ee) });
+  });
+  return out.length ? out : null;
+}
+
+/* ---------------- Reading: pre-test & start ---------------- */
+const TYPE_NAMES = { short: 'Short-answer questions', gap: 'Sentence completion', tfng: 'True / False / Not Given', ynng: 'Yes / No / Not Given', paraMatch: 'Matching information to paragraphs', mcq: 'Multiple choice (one answer)', multi: 'Multiple choice (choose TWO)', summary: 'Summary completion', headings: 'Matching headings' };
+views.pretest = function (m, p) {
+  const ps = passageById[p.pid]; const rec = S.data.reading[ps.id]; const l = lastAttempt(rec);
+  if (l && l.status === 'active') { go('test', p); return; }
+  const other = activeReading();
+  const wrap = h('div', { 'data-scope': ps.id, style: scopeVars(ps.id) });
+  wrap.append(h('div', { class: 'row no-print' }, h('button', { class: 'btn ghost small', type: 'button', text: '← Back to Dashboard', onclick: () => go('dashboard') })));
+  wrap.append(h('div', { class: 'card', style: 'max-width:760px;margin:1rem auto;border-top:6px solid var(--accent-1)' },
+    h('div', { class: 'row', style: 'flex-wrap:nowrap' }, icon(titleIllo(ps.id), 'ico'), h('div', null, h('div', { class: 'kicker', text: 'Reading Passage ' + ps.number + ' · ' + ps.range }), h('h1', { style: 'margin:.1em 0', text: ps.title }))),
+    h('div', { class: 'stats' }, h('div', { class: 'stat' }, h('span', { class: 'muted', text: 'Questions' }), h('b', { text: String(ps.allQ.length) })), h('div', { class: 'stat' }, h('span', { class: 'muted', text: 'Time' }), h('b', { text: Math.round(ps.durationSeconds / 60) + ' minutes' }))),
+    h('h2', { text: 'Question types' }), h('ul', null, Array.from(new Set(ps.groups.map(g => g.type))).map(t => h('li', { text: TYPE_NAMES[t] }))),
+    ps.groups.some(g => g.wordLimit) ? h('p', { class: 'notice' }, h('b', { text: 'Word limit: ' }), 'Some questions say ONE WORD ONLY. Answers with more words than allowed are marked incorrect.') : null,
+    h('p', { style: 'font-weight:700', text: 'The timer continues even if you leave this screen.' }),
+    h('p', { class: 'muted', text: 'Tools: highlight text, add notes and flag questions. Your answers are saved in this browser as you work. The test is submitted automatically when time runs out.' }),
+    other ? h('p', { class: 'err', text: 'Passage ' + passageById[other.passageId].number + ' is in progress. Submit it before starting another passage.' }) : null,
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', text: 'Start Reading', disabled: !!other || (firstDone(rec) && !C.retakePolicy.allowAssessmentRetakes), onclick: () => startReading(ps) }),
+      other ? h('button', { class: 'btn', type: 'button', text: 'Go to Passage ' + passageById[other.passageId].number, onclick: () => go('test', { pid: other.passageId }) }) : null)));
+  m.append(wrap);
+};
+function startReading(ps, retake) {
+  if (activeReading()) return;
+  const rec = S.data.reading[ps.id];
+  const now = Date.now();
+  const a = { id: uid('rd'), passageId: ps.id, status: 'active', startedAt: now, deadline: now + ps.durationSeconds * 1000, answers: {}, multi: {}, flags: {}, hl: {}, notes: [], identity: Object.assign({}, S.session), retake: !!retake, n: rec.attempts.length + 1, warned: {} };
+  rec.attempts.push(a); save();
+  S.tab = 'passage';
+  go('test', { pid: ps.id });
+}
+function findRA(pid, aid) { return S.data.reading[pid].attempts.find(a => a.id === aid); }
+
+/* ---------------- Reading: grading ---------------- */
+function qResponse(a, q) {
+  const g = q.group;
+  if (g.type === 'multi') { const sel = (a.multi[g.id] || []).slice().sort(); return sel[g.questions.indexOf(q)] || ''; }
+  return a.answers[q.id] == null ? '' : a.answers[q.id];
+}
+function gradeReading(a) {
+  const ps = passageById[a.passageId]; const items = [];
+  ps.allQ.forEach(q => {
+    const g = q.group; const resp = qResponse(a, q); let st, detail = null;
+    if (q.reviewOnly) return;
+    if (!norm(resp)) st = 'unanswered';
+    else if (g.type === 'multi') st = g.answerSet.indexOf(resp) >= 0 ? 'correct' : 'incorrect';
+    else if (g.wordLimit && wordCount(resp) > g.wordLimit) { st = 'incorrect'; detail = 'limit'; }
+    else st = q.accept.map(norm).indexOf(norm(resp)) >= 0 ? 'correct' : 'incorrect';
+    items.push({ qid: q.id, n: q.n, status: st, detail: detail, response: resp, points: st === 'correct' ? 1 : 0, max: 1, words: wordCount(resp) });
+  });
+  const end = Math.min(a.submittedAt, a.deadline);
+  return summarise(items, end - a.startedAt);
+}
+function finalizeReading(a, type, reopened) {
+  if (!a || a.status !== 'active') return;
+  a.status = 'submitted';
+  a.submittedAt = Date.now();
+  a.submitType = type === 'timeout' ? 'Time expired' : 'Manual submission';
+  if (reopened) a.finalizedOnReopen = true;
+  a.result = gradeReading(a);
+  save();
+  closeAllDialogs();
+  if (!reopened) { live.textContent = type === 'timeout' ? 'Time is up. Your answers have been submitted.' : 'Answers submitted.'; go('rresults', { pid: a.passageId, aid: a.id }); }
+}
+function finalizeExpiredOnLoad() {
+  if (!S.data) return null; let done = null;
+  C.passages.forEach(p => { const a = lastAttempt(S.data.reading[p.id]); if (a && a.status === 'active' && Date.now() >= a.deadline) { finalizeReading(a, 'timeout', true); done = a; } });
+  return done;
+}
+function editable(a) {
+  if (!a || a.status !== 'active') return false;
+  if (Date.now() >= a.deadline) { finalizeReading(a, 'timeout'); return false; }
+  return true;
+}
+
+/* ---------------- Reading: test view ---------------- */
+views.test = function (m, p) {
+  const ps = passageById[p.pid]; const a = lastAttempt(S.data.reading[ps.id]);
+  if (!a) { go('pretest', p); return; }
+  if (a.status !== 'active') { go('rresults', { pid: ps.id, aid: a.id }); return; }
+  if (Date.now() >= a.deadline) { finalizeReading(a, 'timeout'); return; }
+  const wrap = h('div', { class: 'testwrap', 'data-scope': ps.id, style: scopeVars(ps.id) });
+  /* test header */
+  wrap.append(h('div', { class: 'tbar' }, h('div', { class: 'ttl' }, icon(titleIllo(ps.id)), h('span', { text: 'Passage ' + ps.number + ' · ' + ps.range })),
+    h('span', { class: 'timerchip js-timer', role: 'timer', 'aria-label': 'Time remaining' }, '⏱ ', h('span', { class: 'js-time', text: mmss(a.deadline - Date.now()) })),
+    h('button', { class: 'btn small ghost', type: 'button', text: 'Dashboard', title: 'The timer keeps running', onclick: () => go('dashboard') })));
+  /* mobile tabs */
+  const tabP = h('button', { type: 'button', role: 'tab', 'aria-selected': String(S.tab === 'passage'), text: 'Passage' });
+  const tabQ = h('button', { type: 'button', role: 'tab', 'aria-selected': String(S.tab === 'questions'), text: 'Questions' });
+  wrap.append(h('div', { class: 'tabs', role: 'tablist' }, tabP, tabQ));
+  const left = h('section', { class: 'pane left' + (S.tab === 'passage' ? ' show' : ''), 'aria-label': 'Passage' });
+  const right = h('section', { class: 'pane right' + (S.tab === 'questions' ? ' show' : ''), 'aria-label': 'Questions' });
+  const setTab = t => { S.tab = t; left.classList.toggle('show', t === 'passage'); right.classList.toggle('show', t === 'questions'); tabP.setAttribute('aria-selected', String(t === 'passage')); tabQ.setAttribute('aria-selected', String(t === 'questions')); };
+  tabP.onclick = () => setTab('passage'); tabQ.onclick = () => setTab('questions');
+  /* annotation toolbar */
+  const keep = e => e.preventDefault();
+  const tb = (label, fn, title) => { const b = h('button', { class: 'btn small', type: 'button', text: label, title: title || label }); b.addEventListener('mousedown', keep); b.addEventListener('click', fn); return b; };
+  const pbox = h('div');
+  const drawPassage = () => { const st = left.scrollTop; pbox.innerHTML = ''; pbox.append(renderPassage(ps, { hl: a.hl, notes: a.notes })); left.scrollTop = st; };
+  const useSel = () => { const ls = S.lastSel; if (!ls || (ls.collapsedAt && Date.now() - ls.collapsedAt > 2500)) return null; return ls.ranges; };
+  const clearSel = () => { S.lastSel = null; const s = window.getSelection(); if (s) s.removeAllRanges(); };
+  left.append(h('div', { class: 'annobar', role: 'toolbar', 'aria-label': 'Annotation tools' },
+    tb('🖍 Highlight', () => { if (!editable(a)) return; const rs = useSel(); if (!rs) { toast('Select text in the passage first.'); return; } rs.forEach(r => { a.hl[r.pid] = mergeRanges((a.hl[r.pid] || []).concat([[r.s, r.e]])); }); save(); clearSel(); drawPassage(); }, 'Highlight selected text (yellow)'),
+    tb('Remove Highlight', () => { if (!editable(a)) return; const rs = useSel(); if (!rs) { toast('Select highlighted text to remove the highlight.'); return; } rs.forEach(r => { a.hl[r.pid] = subtractRange(a.hl[r.pid] || [], r.s, r.e); }); save(); clearSel(); drawPassage(); }),
+    tb('✎ Add Note', () => { if (!editable(a)) return; const rs = useSel(); if (!rs) { toast('Select text in the passage first.'); return; } const r = rs[0]; clearSel(); noteDialog(a, null, r, drawPassage); }),
+    tb('Notes (' + a.notes.length + ')', () => notesList(a, drawPassage, left)),
+    tb('Clear Annotations', () => { if (!editable(a)) return; confirmBox('Clear all annotations?', 'Remove all highlights and notes for this passage? Your answers are not affected.', 'Clear', () => { a.hl = {}; a.notes = []; save(); drawPassage(); refreshNotesBtn(); }, true); })));
+  const refreshNotesBtn = () => { const b = left.querySelectorAll('.annobar button')[3]; if (b) b.textContent = 'Notes (' + a.notes.length + ')'; };
+  S.refreshNotesBtn = refreshNotesBtn;
+  left.append(pbox); drawPassage();
+  left.addEventListener('click', e => { const n = e.target.closest && e.target.closest('[data-note]'); if (n) { const nt = a.notes.find(x => x.id === n.getAttribute('data-note')); if (nt) noteDialog(a, nt, null, drawPassage); } });
+  S.passageBox = left;
+  /* questions */
+  const navEl = h('div', { class: 'nav', role: 'navigation', 'aria-label': 'Question navigator' });
+  const cnt = h('span', { style: 'font-weight:700;white-space:nowrap' });
+  const answered = q => !!norm(qResponse(a, q));
+  const updNav = () => { navEl.innerHTML = ''; let n = 0;
+    ps.allQ.forEach(q => { const an = answered(q); if (an) n++;
+      navEl.append(h('button', { class: 'chip' + (an ? ' ans' : '') + (a.flags[q.id] ? ' flg' : '') + (S.curQ === q.id ? ' cur' : ''), type: 'button', 'aria-current': S.curQ === q.id ? 'true' : null, 'aria-label': 'Question ' + q.n + (an ? ', answered' : ', unanswered') + (a.flags[q.id] ? ', flagged' : ''), text: String(q.n), onclick: () => jumpQ(q) })); });
+    cnt.textContent = n + '/' + ps.allQ.length + ' answered'; };
+  const jumpQ = q => { setTab('questions'); const el = document.getElementById('qi-' + q.id); if (!el) return; el.scrollIntoView({ block: 'start' }); const f = document.getElementById('in-' + q.id) || el.querySelector('input,select'); if (f) f.focus({ preventScroll: true }); S.curQ = q.id; updNav(); };
+  const setAns = (q, v) => { if (!editable(a)) return false; a.answers[q.id] = v; S.curQ = q.id; save(); updNav(); return true; };
+  ps.groups.forEach(g => right.append(renderGroup(g, a, { setAns: setAns, updNav: updNav, editable: () => editable(a) })));
+  right.addEventListener('focusin', e => { const qi = e.target.closest && e.target.closest('[data-q]'); if (qi && S.curQ !== qi.getAttribute('data-q')) { S.curQ = qi.getAttribute('data-q'); updNav(); } });
+  wrap.append(h('div', { class: 'split' }, left, right));
+  wrap.append(h('div', { class: 'tfoot' }, navEl, cnt, h('button', { class: 'btn primary', type: 'button', text: 'Submit', onclick: () => {
+    if (!editable(a)) return;
+    const un = ps.allQ.filter(q => !answered(q)).length;
+    confirmBox('Submit Passage ' + ps.number + '?', (un ? 'You have ' + un + ' unanswered question' + (un > 1 ? 's' : '') + '. ' : 'All questions are answered. ') + 'You cannot change your answers after submitting.', 'Submit', () => finalizeReading(a, 'manual'));
+  } })));
+  m.append(wrap);
+  updNav();
+};
+function qShell(q, a, ctx, inner) {
+  const card = h('div', { class: 'qitem' + (a.flags[q.id] ? ' flagged' : ''), id: 'qi-' + q.id, 'data-q': q.id });
+  add(card, inner);
+  const fl = h('button', { type: 'button', 'aria-pressed': String(!!a.flags[q.id]), 'aria-label': 'Flag question ' + q.n + ' for review', text: a.flags[q.id] ? '⚑ Flagged' : '⚐ Flag' });
+  fl.addEventListener('click', () => { if (!ctx.editable()) return; a.flags[q.id] = !a.flags[q.id]; save(); fl.setAttribute('aria-pressed', String(a.flags[q.id])); fl.textContent = a.flags[q.id] ? '⚑ Flagged' : '⚐ Flag'; card.classList.toggle('flagged', a.flags[q.id]); ctx.updNav(); });
+  const clr = h('button', { type: 'button', 'aria-label': 'Clear answer to question ' + q.n, text: 'Clear answer' });
+  clr.addEventListener('click', () => { if (!ctx.editable()) return; if (q.group.type === 'multi') return; delete a.answers[q.id]; save(); const ti = document.getElementById('in-' + q.id); if (ti && ti.tagName === 'INPUT') ti.value = ''; card.querySelectorAll('input[type=text]').forEach(i => i.value = ''); card.querySelectorAll('input[type=radio]').forEach(i => i.checked = false); card.querySelectorAll('select').forEach(s => s.value = ''); ctx.updNav(); });
+  card.append(h('div', { class: 'qtools' }, fl, q.group.type === 'multi' ? null : clr));
+  return card;
+}
+function textInput(q, a, ctx, wide) {
+  const inp = h('input', { type: 'text', class: 'ansinput', id: 'in-' + q.id, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Answer to question ' + q.n, value: a.answers[q.id] || '' });
+  if (wide) inp.style.minWidth = '12em';
+  inp.addEventListener('input', () => { if (!ctx.setAns(q, inp.value)) inp.value = a.answers[q.id] || ''; });
+  return inp;
+}
+function renderGroup(g, a, ctx) {
+  const box = h('section', { class: 'qgroup', 'aria-label': g.range });
+  box.append(h('div', { class: 'ghead', text: g.range }), h('p', { class: 'ginst', text: g.instructions }));
+  if (g.limitText) box.append(h('div', { class: 'limitbox' }, h('b', { text: g.limitText })));
+  if (g.type === 'short' || g.type === 'gap') g.questions.forEach(q => {
+    if (g.type === 'short') box.append(qShell(q, a, ctx, [h('div', null, h('span', { class: 'qnum', text: q.n }), q.prompt), h('div', { style: 'margin-top:.4rem' }, textInput(q, a, ctx, true))]));
+    else { const parts = q.prompt.split('___'); box.append(qShell(q, a, ctx, h('div', null, h('span', { class: 'qnum', text: q.n }), parts[0], textInput(q, a, ctx), parts[1] || ''))); }
+  });
+  if (g.type === 'summary') {
+    box.append(h('h3', { text: g.summaryTitle }));
+    const sumEl = h('div', { class: 'summary' });
+    g.summary.split(/(\{q\d+\})/).forEach(part => { const mm = part.match(/^\{(q\d+)\}$/); if (!mm) { sumEl.append(part); return; } const q = g.questions.find(x => x.id === mm[1]); sumEl.append(h('span', { class: 'qnum', text: '(' + q.n + ')' }), textInput(q, a, ctx)); });
+    box.append(sumEl);
+    g.questions.forEach(q => box.append(qShell(q, a, ctx, h('div', null, h('span', { class: 'qnum', text: q.n }), h('span', { class: 'muted', text: 'Summary gap ' + q.n + ' (type your answer in the summary above). ' })))));
+  }
+  if (g.type === 'tfng' || g.type === 'ynng' || g.type === 'paraMatch' || g.type === 'mcq') g.questions.forEach(q => {
+    const opts = g.type === 'mcq' ? q.options.map((t, i) => [LETTERS[i], t]) : g.options.map(o => [o, null]);
+    const rad = h('div', { class: g.type === 'mcq' ? 'checks' : 'radios', role: 'radiogroup', 'aria-label': 'Question ' + q.n });
+    opts.forEach(o => { const inp = h('input', { type: 'radio', name: 'r-' + q.id, value: o[0] }); if (a.answers[q.id] === o[0]) inp.checked = true;
+      inp.addEventListener('change', () => { if (!ctx.setAns(q, o[0])) inp.checked = false; });
+      rad.append(h('label', null, inp, o[1] ? h('span', null, h('b', { text: o[0] + '  ' }), o[1]) : h('span', { text: o[0] }))); });
+    box.append(qShell(q, a, ctx, [h('div', null, h('span', { class: 'qnum', text: q.n }), q.prompt), rad]));
+  });
+  if (g.type === 'multi') {
+    box.append(h('p', { style: 'font-weight:650', text: 'Your two choices fill boxes ' + g.questions[0].n + ' and ' + g.questions[1].n + '.' }));
+    const sel = a.multi[g.id] || [];
+    const ch = h('div', { class: 'checks', role: 'group', 'aria-label': g.limitText });
+    g.options.forEach((t, i) => { const L = LETTERS[i]; const inp = h('input', { type: 'checkbox', value: L }); if (sel.indexOf(L) >= 0) inp.checked = true;
+      inp.addEventListener('change', () => {
+        if (!ctx.editable()) { inp.checked = !inp.checked; return; }
+        let cur = (a.multi[g.id] || []).slice();
+        if (inp.checked) { if (cur.length >= g.pick) { inp.checked = false; toast('Choose only TWO letters. Untick one first.'); return; } cur.push(L); } else cur = cur.filter(x => x !== L);
+        a.multi[g.id] = cur; S.curQ = g.questions[0].id; save(); ctx.updNav();
+      });
+      ch.append(h('label', null, inp, h('span', null, h('b', { text: L + '  ' }), t))); });
+    const shell = qShell(g.questions[0], a, ctx, [h('div', null, h('span', { class: 'qnum', text: g.questions[0].n + '–' + g.questions[1].n }), g.limitText), ch]);
+    shell.append(h('div', { class: 'qtools' }, h('button', { type: 'button', text: 'Clear answers', onclick: () => { if (!ctx.editable()) return; a.multi[g.id] = []; save(); ch.querySelectorAll('input').forEach(i => i.checked = false); ctx.updNav(); } })));
+    box.append(shell);
+    const q2 = g.questions[1];
+    const anchor = h('div', { id: 'qi-' + q2.id, 'data-q': q2.id, class: 'qitem' }, h('span', { class: 'qnum', text: q2.n }), h('span', { class: 'muted', text: 'Second choice for Questions ' + g.questions[0].n + '–' + q2.n + ' (tick it above). ' }));
+    const fl2 = h('button', { type: 'button', 'aria-pressed': String(!!a.flags[q2.id]), text: a.flags[q2.id] ? '⚑ Flagged' : '⚐ Flag', 'aria-label': 'Flag question ' + q2.n });
+    fl2.addEventListener('click', () => { if (!ctx.editable()) return; a.flags[q2.id] = !a.flags[q2.id]; save(); fl2.setAttribute('aria-pressed', String(a.flags[q2.id])); fl2.textContent = a.flags[q2.id] ? '⚑ Flagged' : '⚐ Flag'; ctx.updNav(); });
+    anchor.append(h('div', { class: 'qtools' }, fl2));
+    box.append(anchor);
+  }
+  if (g.type === 'headings') {
+    box.append(h('div', { class: 'hbox', role: 'list', 'aria-label': 'List of Headings' }, h('b', { text: 'List of Headings', style: 'display:block;margin-bottom:.3rem' }), g.headings.map(x => h('div', { role: 'listitem' }, h('b', { text: x[0] }), x[1]))));
+    g.questions.forEach(q => {
+      const s = h('select', { class: 'sel', id: 'in-' + q.id, 'aria-label': 'Heading for ' + q.prompt + ' (question ' + q.n + ')' }, h('option', { value: '', text: '— Choose a heading —' }), g.headings.map(x => h('option', { value: x[0], text: x[0] + '  ' + x[1] })));
+      s.value = a.answers[q.id] || ''; s.style.maxWidth = '100%';
+      s.addEventListener('change', () => { if (!ctx.setAns(q, s.value)) s.value = a.answers[q.id] || ''; });
+      box.append(qShell(q, a, ctx, [h('div', null, h('span', { class: 'qnum', text: q.n }), h('b', { text: q.prompt })), h('div', { style: 'margin-top:.4rem' }, s)]));
+    });
+  }
+  return box;
+}
+function noteDialog(a, note, range, redraw) {
+  const ta = h('textarea', { id: 'note-ta', rows: '4', style: 'width:100%' }); ta.value = note ? note.text : '';
+  const snippet = note ? note.snippet : range.text;
+  modal({ title: note ? 'Edit Note' : 'Add Note', body: [h('p', { class: 'muted' }, 'Text: “' + (snippet.length > 140 ? snippet.slice(0, 140) + '…' : snippet) + '”'), h('div', { class: 'field' }, h('label', { for: 'note-ta', text: 'Your note' }), ta)], focusSel: 'textarea',
+    actions: [note ? { label: 'Delete Note', danger: true, onClick: () => { a.notes = a.notes.filter(n => n !== note); save(); redraw(); S.refreshNotesBtn && S.refreshNotesBtn(); } } : null, { label: 'Cancel' }, { label: 'Save Note', primary: true, onClick: () => {
+      if (!editable(a)) return; const t = ta.value.trim(); if (!t) { toast('Write a note or choose Cancel.'); return false; }
+      if (note) note.text = t; else a.notes.push({ id: uid('n'), pid: range.pid, s: range.s, e: range.e, snippet: range.text, text: t });
+      save(); redraw(); S.refreshNotesBtn && S.refreshNotesBtn();
+    } }].filter(Boolean) });
+}
+function notesList(a, redraw, pane) {
+  const ul = h('ul', { class: 'notes-list', style: 'padding-left:1.1rem' });
+  if (!a.notes.length) ul.append(h('li', { class: 'muted', text: 'No notes yet. Select text in the passage and choose Add Note.' }));
+  let dlg;
+  a.notes.forEach(n => { const par = passageById[a.passageId].paraById[n.pid];
+    ul.append(h('li', null, h('div', { class: 'muted', style: 'font-size:15px' }, 'Paragraph ' + par.label + ': “' + (n.snippet.length > 80 ? n.snippet.slice(0, 80) + '…' : n.snippet) + '”'), h('div', { text: n.text }),
+      h('div', { class: 'row', style: 'margin-top:.3rem' },
+        h('button', { class: 'btn small', type: 'button', text: 'Go to text', onclick: () => { dlg.close(); S.tab = 'passage'; const lp = pane; lp.classList.add('show'); const rp = lp.parentElement.querySelector('.pane.right'); if (rp && window.innerWidth < 900) rp.classList.remove('show'); const el = lp.querySelector('[data-note="' + n.id + '"]'); if (el) { el.scrollIntoView({ block: 'center' }); el.tabIndex = -1; el.focus(); } } }),
+        h('button', { class: 'btn small', type: 'button', text: 'Edit', onclick: () => { dlg.close(); noteDialog(a, n, null, redraw); } }),
+        h('button', { class: 'btn small danger', type: 'button', text: 'Delete', onclick: () => { if (!editable(a)) return; a.notes = a.notes.filter(x => x !== n); save(); redraw(); S.refreshNotesBtn && S.refreshNotesBtn(); dlg.close(); notesList(a, redraw, pane); } })))); });
+  dlg = modal({ title: 'Notes', body: ul });
+}
+
+/* ---------------- Reading: results & explanation ---------------- */
+views.rresults = function (m, p) {
+  const a = findRA(p.pid, p.aid); if (!a || a.status !== 'submitted') { go('dashboard'); return; }
+  const ps = passageById[p.pid];
+  resultsPage(m, { att: a, heading: 'Reading Results', section: 'Passage ' + ps.number + ': ' + ps.title, scope: ps.id, illo: titleIllo(ps.id), onExplain: () => { S.xf = 'all'; S.xi = 0; go('rexplain', p); },
+    extra: C.retakePolicy.allowAssessmentRetakes && !activeReading() ? h('button', { class: 'btn ghost', type: 'button', text: 'Retake Passage', onclick: () => confirmBox('Retake this passage?', 'A new attempt starts with a fresh timer. Your earlier result is kept and labelled separately.', 'Start retake', () => startReading(ps, true)) }) : null });
+};
+function respLabel(q, resp) {
+  const g = q.group;
+  if (!norm(resp)) return 'Not answered';
+  if (g.type === 'mcq') { const i = LETTERS.indexOf(resp); return resp + '  ' + (q.options[i] || ''); }
+  if (g.type === 'multi') { const i = LETTERS.indexOf(resp); return resp + '  ' + (g.options[i] || ''); }
+  if (g.type === 'headings') { const hh = g.headings.find(x => x[0] === resp); return resp + (hh ? '  ' + hh[1] : ''); }
+  return resp;
+}
+function correctLabel(q) {
+  const g = q.group;
+  if (g.type === 'mcq') { const i = LETTERS.indexOf(q.accept[0]); return q.accept[0] + '  ' + q.options[i]; }
+  if (g.type === 'multi') return g.answerSet.map(L => L + '  ' + g.options[LETTERS.indexOf(L)]).join('   |   ') + '  (either order; one mark for each different correct letter)';
+  if (g.type === 'headings') { const hh = g.headings.find(x => x[0] === q.accept[0]); return q.accept[0] + '  ' + hh[1]; }
+  return q.display + (g.wordLimit ? '  (capital letters do not matter)' : '');
+}
+views.rexplain = function (m, p) {
+  const a = findRA(p.pid, p.aid); if (!a || a.status !== 'submitted') { go('dashboard'); return; }
+  const ps = passageById[p.pid]; const r = a.result;
+  S.xf = S.xf || 'all'; S.xi = S.xi || 0;
+  const list = r.items.filter(i => S.xf === 'all' || i.status === S.xf);
+  if (S.xi >= list.length) S.xi = 0;
+  const wrap = h('div', { class: 'testwrap', 'data-scope': ps.id, style: scopeVars(ps.id) });
+  wrap.append(h('div', { class: 'tbar' }, h('div', { class: 'ttl' }, icon(titleIllo(ps.id)), h('span', { text: 'Explanation · Passage ' + ps.number + ' · ' + a.identity.name + ' · ID ' + a.identity.id + ' · ' + a.identity.group + ' · ' + fmt(r.score10) + '/10' })),
+    h('button', { class: 'btn small ghost', type: 'button', text: 'Back to Results', onclick: () => go('rresults', p) }), h('button', { class: 'btn small ghost', type: 'button', text: 'Back to Dashboard', onclick: () => go('dashboard') })));
+  if (!S.xtab) S.xtab = 'questions';
+  const tabP = h('button', { type: 'button', role: 'tab', 'aria-selected': String(S.xtab === 'passage'), text: 'Passage' });
+  const tabQ = h('button', { type: 'button', role: 'tab', 'aria-selected': String(S.xtab === 'questions'), text: 'Explanation' });
+  wrap.append(h('div', { class: 'tabs', role: 'tablist' }, tabP, tabQ));
+  const left = h('section', { class: 'pane left' + (S.xtab === 'passage' ? ' show' : ''), 'aria-label': 'Passage' });
+  const right = h('section', { class: 'pane right' + (S.xtab === 'questions' ? ' show' : ''), 'aria-label': 'Explanation' });
+  const setTab = t => { S.xtab = t; left.classList.toggle('show', t === 'passage'); right.classList.toggle('show', t === 'questions'); tabP.setAttribute('aria-selected', String(t === 'passage')); tabQ.setAttribute('aria-selected', String(t === 'questions')); };
+  tabP.onclick = () => setTab('passage'); tabQ.onclick = () => setTab('questions');
+  const pbox = h('div'); left.append(pbox);
+  const backBtn = h('button', { class: 'btn small primary', type: 'button', text: '← Back to explanation', style: 'position:sticky;top:0;z-index:3;display:none', onclick: () => setTab('questions') });
+  left.prepend(backBtn);
+  const drawP = ev => { pbox.innerHTML = ''; pbox.append(renderPassage(ps, { hl: a.hl, notes: a.notes, ev: ev })); };
+  drawP(null);
+  right.append(filterBar(() => render()));
+  const it = list[S.xi];
+  if (!it) right.append(h('p', { class: 'empty', text: 'No questions in this filter.' }));
+  else {
+    const q = ps.allQ.find(x => x.id === it.qid); const g = q.group;
+    const showEv = () => { drawP(q.ev); const ev = left.querySelector('#ev-start'); if (window.innerWidth < 900) { setTab('passage'); backBtn.style.display = 'inline-flex'; } if (ev) { ev.scrollIntoView({ block: 'center' }); ev.focus({ preventScroll: true }); } };
+    let qText = q.prompt || '';
+    if (g.type === 'summary') qText = 'Summary: ' + g.summary.replace(/\{(q\d+)\}/g, (x, id) => id === q.id ? '(' + q.n + ') ______' : '…');
+    if (g.type === 'multi') qText = g.limitText;
+    if (g.type === 'headings') qText = 'Choose the heading for ' + q.prompt + '.';
+    let note = null;
+    if (it.status === 'unanswered') note = 'You did not answer this question.';
+    else if (it.detail === 'limit') note = 'Your answer has ' + it.words + ' words, but the instruction allows ONE WORD ONLY, so it cannot score.';
+    const par = q.ev && ps.paraById[q.ev.pid];
+    const card = h('article', { class: 'xcard', 'aria-live': 'polite' },
+      h('h3', null, 'Question ' + q.n + '  ', h('span', { class: 'status ' + statusCls(it.status), text: statusText(it.status) + ' · ' + it.points + '/' + it.max + ' point' })),
+      h('p', { class: 'muted', style: 'margin:.2rem 0', text: TYPE_NAMES[g.type] + ' · ' + g.range }),
+      xrow('Question', qText), g.limitText ? xrow('Instruction', g.limitText) : null,
+      xrow('Your Answer', respLabel(q, it.response)),
+      xrow('Correct Answer', correctLabel(q)),
+      note ? xrow('About Your Answer', note) : null,
+      q.evInvalid ? xrow('Evidence', 'Evidence location requires teacher review.') : [
+        xrow('Evidence Location', 'Paragraph ' + par.label + ', sentence ' + q.ev.s + ' (begins: “' + par.sentences[q.ev.s - 1].split(' ').slice(0, 6).join(' ') + '…”)'),
+        xrow(q.notGiven ? 'Closest Relevant Text (it does not state the answer)' : 'Evidence from the Passage', null, h('blockquote', { class: 'evq', text: '“' + q.ev.quote + '”' })),
+        h('button', { class: 'btn', type: 'button', text: q.notGiven ? 'Show Closest Text in Passage' : 'Show Evidence in Passage', onclick: showEv })],
+      xrow('Keyword / Paraphrase Match', q.match),
+      xrow('Explanation', q.exp),
+      q.why ? xrow('Why the Other Options Are Wrong', null, h('ul', { style: 'margin:.2rem 0' }, Object.keys(q.why).map(k => h('li', null, h('b', { text: k + ': ' }), q.why[k])))) : null,
+      q.trap ? xrow('Common Trap', q.trap) : null);
+    right.append(card);
+    right.append(h('div', { class: 'row', style: 'margin-top:.8rem' },
+      h('button', { class: 'btn', type: 'button', text: '← Previous', disabled: S.xi === 0, onclick: () => { S.xi--; render(); } }),
+      h('span', { class: 'muted', text: (S.xi + 1) + ' of ' + list.length }),
+      h('button', { class: 'btn', type: 'button', text: 'Next →', disabled: S.xi >= list.length - 1, onclick: () => { S.xi++; render(); } })));
+  }
+  const navEl = h('div', { class: 'nav', role: 'navigation', 'aria-label': 'Question navigator' });
+  r.items.forEach(i => { const inList = list.indexOf(i);
+    navEl.append(h('button', { class: 'chip ' + statusCls(i.status) + (it && it.qid === i.qid ? ' cur' : ''), type: 'button', disabled: inList < 0, 'aria-label': 'Question ' + i.n + ': ' + i.status, text: i.n + (i.status === 'correct' ? '✓' : i.status === 'incorrect' ? '✗' : '–'), onclick: () => { S.xi = inList; S.xtab = 'questions'; render(); } })); });
+  wrap.append(h('div', { class: 'split' }, left, right));
+  wrap.append(h('div', { class: 'tfoot' }, navEl, h('span', { class: 'muted', style: 'white-space:nowrap', text: 'Answers are read-only.' })));
+  m.append(wrap);
+};
+
+/* ---------------- Timer loop ---------------- */
+function tick() {
+  const a = activeReading(); if (!a) return;
+  const left = a.deadline - Date.now();
+  document.querySelectorAll('.js-time').forEach(el => el.textContent = mmss(left));
+  document.querySelectorAll('.js-timer').forEach(el => el.classList.toggle('warn', left <= 60000));
+  const ps = passageById[a.passageId];
+  if (left <= 300000 && left > 0 && !a.warned.w5 && ps.durationSeconds > 300) { a.warned.w5 = true; save(); live.textContent = '5 minutes remaining.'; toast('5 minutes remaining for Passage ' + ps.number + '.'); }
+  if (left <= 60000 && left > 0 && !a.warned.w1) { a.warned.w1 = true; save(); live.textContent = '1 minute remaining.'; toast('1 minute remaining for Passage ' + ps.number + '.'); }
+  if (left <= 0) finalizeReading(a, 'timeout');
+}
+setInterval(tick, 500);
+document.addEventListener('visibilitychange', tick);
+window.addEventListener('focus', tick);
+
+/* Selection capture for annotations (before focus moves to a toolbar button). */
+document.addEventListener('selectionchange', () => {
+  if (S.view !== 'test' || !S.passageBox) return;
+  const r = getPassageSelection(S.passageBox);
+  if (r) S.lastSel = { ranges: r, collapsedAt: 0 };
+  else if (S.lastSel && !S.lastSel.collapsedAt) S.lastSel.collapsedAt = Date.now();
+});
+
+/* ---------------- Boot ---------------- */
+injectSprite();
+applyTheme();
+root.append(warnEl, topbarEl, mainEl, live);
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = () => { loadVoices(); if (S.view === 'study') render(); }; }
+if (loadSession()) { const fin = finalizeExpiredOnLoad(); if (fin) { S.view = 'rresults'; S.params = { pid: fin.passageId, aid: fin.id }; } else { const act = activeReading(); if (act) { S.view = 'test'; S.params = { pid: act.passageId }; } else S.view = 'dashboard'; } } else S.view = 'register';
+render();
+})();
+
+</script>
+</body>
+</html>
